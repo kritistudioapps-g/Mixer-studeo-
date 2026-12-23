@@ -250,15 +250,15 @@
         background: #5a5a63;
       }
       #prompter .p-list {
-        max-height: 32vh;
+        max-height: 26vh;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-y;
         scrollbar-width: thin;
       }
       #prompter .p-line {
-        font-size: 0.95rem;
-        line-height: 1.35;
+        font-size: 1.05rem;
+        line-height: 1.4;
         color: #8f8f99;
         padding: 5px 8px;
         border-radius: 7px;
@@ -271,9 +271,28 @@
       #prompter .p-line.cur {
         color: #fff;
         font-weight: 800;
-        font-size: 1.05rem;
+        font-size: 1.35rem;
+        line-height: 1.32;
         background: rgba(255, 123, 0, 0.18);
         border-left-color: var(--accent);
+      }
+      #prompter .p-rec {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      #prompter .p-rec.on {
+        display: inline-flex;
+      }
+      #prompter .p-rec i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--danger);
+        animation: recPulse 1.1s infinite;
       }
       #prompter .p-bar {
         display: flex;
@@ -294,6 +313,79 @@
         width: 0;
         margin-top: 6px;
         transition: width 0.15s linear;
+      }
+      /* दोनों स्क्रीन के लिए एक ही रिकॉर्ड पट्टी */
+      .mode-bar .mode-btn.rec {
+        flex: 1.15;
+        font-size: 0.78rem;
+      }
+      .mode-bar .mode-btn.rec-on {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+        animation: recPulse 1.1s infinite;
+      }
+      /* क्लीनर का बड़ा रिकॉर्ड बटन और अलग टाइमर अब ऊपर वाली साझा पट्टी में आ गए */
+      #vcScreen .mic,
+      #vcScreen .timer,
+      #vcScreen .live {
+        display: none !important;
+      }
+      #vcScreen .rec-wrap {
+        gap: 6px !important;
+        margin-top: 2px !important;
+      }
+      #vcScreen .top {
+        margin: 2px 0 0 !important;
+      }
+      #vcScreen .top h1 {
+        font-size: 21px !important;
+      }
+      #vcScreen .top p {
+        margin-top: 2px !important;
+        font-size: 12.5px !important;
+      }
+      #vcScreen .divider {
+        margin: 8px 0 !important;
+      }
+      #vcScreen .filebtn {
+        padding: 11px !important;
+      }
+      #vcScreen .stamp {
+        padding-top: 8px !important;
+      }
+      body.mode-cleaner #prompter {
+        display: none !important;
+      }
+      .rec-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .rec-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #3a3a42;
+        flex-shrink: 0;
+      }
+      .rec-dot.on {
+        background: var(--danger);
+        animation: recPulse 1.1s infinite;
+      }
+      .rec-time {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        min-width: 44px;
+      }
+      .rec-time.on {
+        color: #fff;
+      }
+      .rec-bar .btn {
+        flex: 1;
       }
       .mic-steps {
         font-size: 0.82rem;
@@ -889,6 +981,50 @@
           font-size: 11.5px
         }
       }
+      /* क्लीनर: फ़ाइल चुनें / दूसरी फ़ाइल / हटाएँ */
+      #vcScreen .vc-pick {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 12px;
+        background: #1a2231;
+        border: 1px dashed #2ee6b0;
+        color: var(--txt);
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #vcScreen .vc-pick.hidden {
+        display: none;
+      }
+      #vcScreen .vc-pick:active {
+        background: #222c3d;
+      }
+      #vcScreen .vc-file-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      #vcScreen .vc-file-actions button {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 10px 6px;
+        font-size: 12.5px;
+        white-space: nowrap;
+        text-align: center;
+      }
+      #vcScreen .vc-file-actions .vc-danger {
+        color: #ff8b8b;
+        border-color: rgba(239, 68, 68, .55);
+      }
+      #vcScreen .vc-ver {
+        margin: 0;
+        padding: 4px 0 0;
+        text-align: center;
+        font-size: 10.5px;
+        color: #46566c;
+      }
       /* ===== मोड बार व क्लीनर स्क्रीन ===== */
       .mode-bar {
         display: flex;
@@ -932,11 +1068,44 @@
         min-height: 0;
         padding-bottom: 20px;
       }
+      #vcScreen .top,
+      #vcScreen .divider,
+      #vcScreen .filebtn,
+      #vcScreen .stamp {
+        display: none !important;
+      }
+      #vcScreen #scr1 {
+        flex: 0 0 auto !important;
+      }
+      #vcScreen #btnBack {
+        display: none !important;
+      }
+      #vcScreen .studio-top {
+        padding-top: 2px !important;
+      }
       #vcScreen .studio-foot {
-        flex-wrap: wrap;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        padding: 8px 0 calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+        background: #0b0e13 !important;
+        border-top: 1px solid #1d2735;
       }
       #vcScreen .studio-foot .ghost.small {
-        flex: 1 1 auto;
+        flex: 1 1 40% !important;
+        padding: 11px 10px !important;
+        font-size: 13px !important;
+        white-space: nowrap;
+        text-align: center;
+      }
+      #vcScreen .studio-foot .primary {
+        flex: 1 1 100% !important;
+        padding: 12px !important;
+        font-size: 13.5px !important;
+        white-space: nowrap;
       }
       #vcScreen .screen {
         min-height: 0;
@@ -1449,7 +1618,8 @@
       </div>
       <div class="mode-bar">
         <button class="mode-btn on" id="tabMixer" onclick="showMixer()">🎛️ मिक्सर</button>
-        <button class="mode-btn" id="tabCleaner" onclick="showCleaner()">🎤 वॉइस क्लीनर</button>
+        <button class="mode-btn" id="tabCleaner" onclick="showCleaner()">🎤 क्लीनर</button>
+        <button class="mode-btn rec" id="btnRecord" onclick="sharedRecordToggle()">🎙 रिकॉर्ड</button>
       </div>
       <div class="master-controls">
         <button class="btn btn-success" id="btnPlayToggle" onclick="togglePlayPause()">▶ चलाएं</button>
@@ -1458,7 +1628,6 @@
         <button class="btn" onclick="skipTime(5)">⏩ +5s</button>
         <button class="btn" id="btnSpeed" onclick="toggleSpeed()">⚡ 1x</button>
         <button class="btn btn-accent" onclick="openFilePicker()">➕ ऑडियो जोड़ें</button>
-        <button class="btn" id="btnRecord" onclick="toggleRecording()">🎙 रिकॉर्ड</button>
         <button class="btn" id="btnAwake" onclick="toggleKeepAwake()">📌 स्क्रीन ऑन</button>
         <button class="btn" onclick="openScriptSheet()">📝 स्क्रिप्ट</button>
         <button class="btn" onclick="openMicGainSheet()">🎚 माइक गेन</button>
@@ -1574,26 +1743,28 @@
         <section id="scr1" class="screen show">
           <div class="top">
             <h1>वॉइस क्लीनर</h1>
-            <p>पहले आवाज़ रिकॉर्ड करें, या पहले से बनी फाइल चुनें</p>
           </div>
           <div class="rec-wrap">
             <canvas id="liveWave" class="live"></canvas>
             <div class="timer" id="timer">00:00</div>
             <button id="btnRec" class="mic" aria-label="रिकॉर्ड करें"><span class="dot"></span></button>
-            <div class="hint" id="recHint">माइक दबाकर रिकॉर्डिंग शुरू करें</div>
           </div>
           <div class="divider"><span>या</span></div>
           <label class="filebtn" for="fileIn"><b style="font-size:17px">+</b> पहले से रिकॉर्डिंग चुनें (MP3 / WAV / M4A / OGG)</label>
           <input id="fileIn" type="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.webm" hidden>
+          <button id="vcPick" class="vc-pick" type="button">➕ ऑडियो फ़ाइल चुनें (MP3 / WAV / M4A / OGG)</button>
           <div id="loaded" class="loaded hidden">
-            <div class="loaded-top"><span id="loadedName">—</span><span id="loadedDur">0:00</span></div>
-            <canvas id="loadedWave" class="wave"></canvas>
-            <div class="row-btns">
-              <button id="btnPlayOrig" class="ghost">▶ सुनें</button>
-              <button id="btnGo" class="primary">स्टूडियो खोलें →</button>
+            <div class="loaded-top">
+              <span id="loadedName">—</span>
+              <span id="loadedDur">0:00</span>
+            </div>
+            <div class="vc-file-actions">
+              <button id="btnPickOther" class="ghost small" type="button">🔁 दूसरी फ़ाइल</button>
+              <button id="vcToMixer2" class="ghost small js-to-mixer" type="button">＋ मिक्सर में भेजें</button>
+              <button id="btnUnload" class="ghost small vc-danger" type="button">🗑 हटाएँ</button>
             </div>
           </div>
-          <p class="stamp">वॉइस क्लीनर स्टूडियो · v1.0 · 22-12-2026</p>
+          <p class="stamp">वॉइस क्लीनर स्टूडियो · v1.1 · 23-12-2026</p>
         </section>
         <!-- ============ SCREEN 2: studio ============ -->
         <section id="scr2" class="screen">
@@ -1611,10 +1782,11 @@
           <main id="panel" class="panel"></main>
           <div class="studio-foot">
             <button id="btnReset" class="ghost small">रीसेट</button>
-            <button id="vcToMixer" class="ghost small">＋ मिक्सर में जोड़ें</button>
+            <button id="vcToMixer" class="ghost small js-to-mixer">＋ मिक्सर में जोड़ें</button>
             <button id="btnWav" class="primary">↓ साफ आवाज़ डाउनलोड (WAV)</button>
           </div>
-          <p class="stamp" style="padding-top:4px">v1.0 · 22-12-2026</p>
+          <p class="vc-ver">v1.1 · 23-12-2026</p>
+          <p class="stamp" style="padding-top:4px">v1.1 · 23-12-2026</p>
         </section>
       </div>
       <div id="vcToast" class="toast"></div>
@@ -2849,15 +3021,13 @@
           mediaRecorder.start();
           recStartAt = Date.now();
           startPrompter();
+          updateRecBar();
           const btn = document.getElementById('btnRecord');
           if (btn) {
             btn.classList.add('btn-rec-on');
             btn.textContent = '⏹ रोकें 00:00';
           }
-          recTimer = setInterval(() => {
-            const s = (Date.now() - recStartAt) / 1000;
-            if (btn) btn.textContent = '⏹ रोकें ' + formatTime(s).substring(0, 5);
-          }, 250);
+          recTimer = setInterval(updateRecBar, 250);
           showToast(isPlaying ?
             'रिकॉर्डिंग शुरू — गाइड ट्रैक चलता रहेगा (हेडफ़ोन लगाएँ)' :
             'रिकॉर्डिंग शुरू — बोलिए या गाइए');
@@ -2871,7 +3041,6 @@
         if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       }
       function cleanupRecording() {
-        stopPrompter();
         if (recTimer) clearInterval(recTimer);
         recTimer = null;
         if (recStream) {
@@ -3360,6 +3529,31 @@
           'ऑटो: हर ' + scriptSpeed + ' सेकंड में अगली लाइन' :
           'मैनुअल: लाइन खुद चुनें या स्क्रॉल करें');
       }
+      /* ===== साझा रिकॉर्ड: स्टूडियो और क्लीनर दोनों में एक ही बटन ===== */
+      function mixerRecOn() {
+        return !!(mediaRecorder && mediaRecorder.state === 'recording');
+      }
+      function anyRecOn() {
+        return mixerRecOn() || !!(window.vcRec && window.vcRec.isOn && window.vcRec.isOn());
+      }
+      function sharedRecordToggle() {
+        if (document.body.classList.contains('mode-cleaner') && window.vcRec) {
+          window.vcRec.toggle();
+        } else {
+          toggleRecording();
+        }
+      }
+      function updateRecBar() {
+        const on = anyRecOn();
+        const btn = document.getElementById('btnRecord');
+        if (!btn) return;
+        btn.classList.toggle('rec-on', on);
+        let sec = 0;
+        if (mixerRecOn()) sec = (Date.now() - recStartAt) / 1000;
+        else if (on && window.vcRec && window.vcRec.elapsed) sec = window.vcRec.elapsed();
+        btn.textContent = on ? '⏹ ' + formatTime(Math.max(0, sec)).substring(0, 5) : '🎙 रिकॉर्ड';
+      }
+      setInterval(updateRecBar, 250);
       function startPrompter() {
         if (!scriptLines.length) return;
         scriptIdx = 0;
@@ -4890,8 +5084,6 @@
           playStart = 0,
           playOffset = 0,
           rafId = 0;
-        let previewNode = null,
-          previewing = false;
         let studioCat = 'cleanup';
         async function ensureCtx() {
           if (!ac) ac = new(window.AudioContext || window.webkitAudioContext)();
@@ -5145,7 +5337,7 @@
         }
         function resetRecordUI() {
           $('#btnRec').classList.remove('rec');
-          $('#recHint').textContent = 'माइक दबाकर रिकॉर्डिंग शुरू करें';
+          $('#recHint').textContent = 'ऊपर 🎙 रिकॉर्ड बटन से शुरू करें';
           clearInterval(recTimer);
         }
         function startRecMeter() {
@@ -5192,18 +5384,27 @@
         async function loadBlob(blob, name) {
           try {
             await ensureCtx();
+            if (playing) {
+              playing = false;
+              stopSource();
+              setPlayIcon();
+              cancelAnimationFrame(rafId);
+            }
+            playOffset = 0;
             const arr = await blob.arrayBuffer();
             const decoded = await ac.decodeAudioData(arr.slice(0));
             buffer = toStereo(decoded);
             peaks = computePeaks(buffer, 1400);
             $('#loaded').classList.remove('hidden');
+            $('#vcPick').classList.add('hidden');
             $('#loadedName').textContent = name;
             $('#loadedDur').textContent = fmtTime(buffer.duration);
-            drawPeaks($('#loadedWave'), peaks, 0, '#5b8cff');
             $('#studioName').textContent = name + ' · ' + fmtTime(buffer.duration);
             $('#posTot').textContent = fmtTime(buffer.duration);
+            $('#posCur').textContent = '0:00';
             setupEngine();
-            toast('आवाज़ तैयार है — “स्टूडियो खोलें” दबाएँ');
+            drawStudioWave(0);
+            toast('आवाज़ तैयार है — नीचे ▶ दबाकर सुनें');
           } catch (err) {
             console.error(err);
             toast('यह फाइल पढ़ी नहीं जा सकी (फॉर्मेट सपोर्ट नहीं है)');
@@ -5217,30 +5418,36 @@
           out.copyToChannel(src, 1);
           return out;
         }
-        async function previewOriginal() {
-          if (!buffer) return;
-          if (previewing) {
-            if (previewNode) {
-              try {
-                previewNode.stop();
-              } catch (e) {}
-              previewNode = null;
-            }
-            previewing = false;
-            $('#btnPlayOrig').textContent = '▶ सुनें';
+        function clearCanvas(canvas) {
+          if (!canvas) return;
+          const g = canvas.getContext('2d');
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        /* लोड की गई फ़ाइल हटाना — प्लेयर, वेवफ़ॉर्म, नाम सब साफ़ */
+        function unloadFile() {
+          if (!buffer && $('#loaded').classList.contains('hidden')) {
+            toast('कोई फ़ाइल लोड नहीं है');
             return;
           }
-          await ensureCtx();
-          previewNode = ac.createBufferSource();
-          previewNode.buffer = buffer;
-          previewNode.connect(ac.destination);
-          previewNode.onended = () => {
-            previewing = false;
-            $('#btnPlayOrig').textContent = '▶ सुनें';
-          };
-          previewNode.start();
-          previewing = true;
-          $('#btnPlayOrig').textContent = '■ रोकें';
+          if (playing) {
+            playing = false;
+            stopSource();
+            setPlayIcon();
+            cancelAnimationFrame(rafId);
+          }
+          playOffset = 0;
+          buffer = null;
+          peaks = null;
+          $('#loaded').classList.add('hidden');
+          $('#loadedName').textContent = '—';
+          $('#loadedDur').textContent = '0:00';
+          $('#studioName').textContent = '—';
+          $('#posTot').textContent = '0:00';
+          $('#posCur').textContent = '0:00';
+          clearCanvas($('#studioWave'));
+          $('#vcPick').classList.remove('hidden');
+          toast('फ़ाइल हटा दी गई — नई फ़ाइल चुन सकते हैं');
         }
         /* =====================================================================
            6. Studio UI
@@ -5426,21 +5633,11 @@
           await loadBlob(f, f.name);
           e.target.value = '';
         });
-        $('#btnPlayOrig').addEventListener('click', previewOriginal);
-        $('#btnGo').addEventListener('click', async () => {
-          if (!buffer) {
-            toast('पहले आवाज़ रिकॉर्ड या चुनें');
-            return;
-          }
-          await ensureCtx();
-          if (previewing) previewOriginal();
-          $('#scr1').classList.remove('show');
-          $('#scr2').classList.add('show');
-          buildTabs();
-          buildPanel();
-          drawStudioWave(0);
-          window.scrollTo(0, 0);
-        });
+        /* फ़ाइल चुनें / दूसरी फ़ाइल चुनें / हटाएँ */
+        const pickFile = () => $('#fileIn').click();
+        $('#vcPick').addEventListener('click', pickFile);
+        $('#btnPickOther').addEventListener('click', pickFile);
+        $('#btnUnload').addEventListener('click', unloadFile);
         $('#btnBack').addEventListener('click', () => {
           if (playing) {
             playing = false;
@@ -5451,10 +5648,12 @@
           }
           $('#scr2').classList.remove('show');
           $('#scr1').classList.add('show');
-          drawPeaks($('#loadedWave'), peaks, 0, '#5b8cff');
         });
         $('#btnPlay').addEventListener('click', async () => {
-          if (!buffer) return;
+          if (!buffer) {
+            $('#fileIn').click();
+            return;
+          }
           await ensureCtx();
           if (playing) {
             playOffset = currentPos();
@@ -5502,7 +5701,6 @@
         });
         window.addEventListener('resize', () => {
           if (buffer) drawStudioWave(playing ? currentPos() / buffer.duration : playOffset / (buffer.duration || 1));
-          if (peaks && !$('#loaded').classList.contains('hidden')) drawPeaks($('#loadedWave'), peaks, 0, '#5b8cff');
         });
         document.addEventListener('visibilitychange', () => {
           if (document.hidden && playing) {
@@ -5557,12 +5755,12 @@
             toast('पहले आवाज़ रिकॉर्ड करें या फाइल चुनें');
             return;
           }
-          const btn = $('#vcToMixer');
-          const old = btn ? btn.textContent : '';
-          if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'भेजा जा रहा है…';
-          }
+          const btns = Array.from(document.querySelectorAll('.js-to-mixer'));
+          const olds = btns.map(b => b.textContent);
+          btns.forEach(b => {
+            b.disabled = true;
+            b.textContent = 'भेजा जा रहा है…';
+          });
           try {
             const rendered = await renderCleanedBuffer();
             const base = ($('#studioName').textContent || 'साफ आवाज़').split(' · ')[0];
@@ -5576,30 +5774,24 @@
             console.error(err);
             toast('मिक्सर में भेजने में दिक्कत आई');
           } finally {
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = old;
-            }
+            btns.forEach((b, i) => {
+              b.disabled = false;
+              b.textContent = olds[i];
+            });
           }
         }
-        if ($('#vcToMixer')) $('#vcToMixer').addEventListener('click', sendToMixer);
-        /* क्लीनर में रिकॉर्ड करते समय भी मिक्सर का स्क्रिप्ट प्रॉम्प्टर दिखे */
-        const vcRecBtn = $('#btnRec');
-        if (vcRecBtn) {
-          vcRecBtn.addEventListener('click', () => {
-            setTimeout(() => {
-              try {
-                const rec = mediaRecorder && mediaRecorder.state === 'recording';
-                if (typeof startPrompter !== 'function') return;
-                if (rec) startPrompter();
-                else stopPrompter();
-              } catch (e) {
-                console.warn(e);
-              }
-            }, 120);
-          });
-        }
+        document.querySelectorAll('.js-to-mixer').forEach(b => b.addEventListener('click', sendToMixer));
+        /* साझा रिकॉर्ड पट्टी के लिए क्लीनर का रिकॉर्डर */
+        window.vcRec = {
+          toggle: () => toggleRecord(),
+          isOn: () => !!(mediaRecorder && mediaRecorder.state === 'recording'),
+          elapsed: () => (mediaRecorder && mediaRecorder.state === 'recording') ? (Date.now() - recStart) / 1000 : 0
+        };
         /* जाँच/डिबग के लिए छोटा हैंडल */
+        /* सारे इफ़ेक्ट पहले से दिखें — फाइल चुनने का इंतज़ार न करें */
+        $('#scr2').classList.add('show');
+        buildTabs();
+        buildPanel();
         window.vcApi = {
           load: (blob, name) => loadBlob(blob, name || 'फाइल'),
           send: sendToMixer,
