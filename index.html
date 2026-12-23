@@ -250,11 +250,20 @@
         background: #5a5a63;
       }
       #prompter .p-list {
-        max-height: 26vh;
+        max-height: 34vh;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-y;
         scrollbar-width: thin;
+      }
+      #prompter .p-para {
+        font-size: 1.12rem;
+        line-height: 1.6;
+        color: #fff;
+        font-weight: 600;
+        padding: 2px 4px 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
       }
       #prompter .p-line {
         font-size: 1.05rem;
@@ -354,8 +363,9 @@
       #vcScreen .stamp {
         padding-top: 8px !important;
       }
+      /* क्लीनर में भी स्क्रिप्ट प्रॉम्प्टर दिखे (स्टूडियो फुटर के ऊपर) */
       body.mode-cleaner #prompter {
-        display: none !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
       }
       .rec-bar {
         display: flex;
@@ -1676,7 +1686,7 @@
     <div class="sheet-backdrop" id="scriptSheet" onclick="if (event.target === this) closeScriptSheet()">
       <div class="sheet">
         <h3>📝 स्क्रिप्ट / लिरिक्स</h3>
-        <div class="mic-steps">हर लाइन अलग पंक्ति में लिखें (कहीं से पेस्ट भी कर सकते हैं)। लिखते-लिखते अपने आप सेव होता जाता है। रिकॉर्डिंग में प्रॉम्प्टर सारी लाइनें दिखाता है — हाथ से स्क्रॉल करें या लाइन पर टैप करें, और ऊपर के हैंडल से प्रॉम्प्टर को ऊपर-नीचे खींचकर रखें।</div>
+        <div class="mic-steps">अपनी स्क्रिप्ट लिखें या पेस्ट करें। प्रॉम्प्टर में ये सारी लाइनें मिलकर एक लगातार पैराग्राफ बन जाती हैं और रिकॉर्डिंग के दौरान धीरे-धीरे खुद स्क्रॉल होती हैं — उँगली से भी स्क्रॉल कर सकते हैं।</div>
         <textarea id="scriptText" rows="6" placeholder="पहली लाइन…&#10;दूसरी लाइन…&#10;तीसरी लाइन…" style="width:100%; background:#141417; color:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:0.9rem; font-family:inherit;"></textarea>
         <div class="fc-row" style="margin-top:8px;">
           <span class="fc-label">⏱ हर लाइन</span>
@@ -1705,10 +1715,9 @@
       <div class="p-list" id="promptList"></div>
       <div class="p-prog" id="promptProg"></div>
       <div class="p-bar">
-        <span class="p-count" id="promptCount">0 / 0</span>
+        <span class="p-count" id="promptCount">0%</span>
         <button class="mini-btn" id="promptAutoBtn" onclick="togglePromptAuto()">⏱ ऑटो</button>
-        <button class="mini-btn" onclick="promptPrevLine()">⏮</button>
-        <button class="mini-btn" onclick="promptNextLine()">⏭</button>
+        <button class="mini-btn" onclick="promptRestart()" title="शुरू से">↺</button>
         <button class="mini-btn" onclick="stopPrompter()">✕</button>
       </div>
     </div>
@@ -1764,7 +1773,7 @@
               <button id="btnUnload" class="ghost small vc-danger" type="button">🗑 हटाएँ</button>
             </div>
           </div>
-          <p class="stamp">वॉइस क्लीनर स्टूडियो · v1.1 · 23-12-2026</p>
+          <p class="stamp">वॉइस क्लीनर स्टूडियो · v1.4 · 23-12-2026</p>
         </section>
         <!-- ============ SCREEN 2: studio ============ -->
         <section id="scr2" class="screen">
@@ -1785,8 +1794,8 @@
             <button id="vcToMixer" class="ghost small js-to-mixer">＋ मिक्सर में जोड़ें</button>
             <button id="btnWav" class="primary">↓ साफ आवाज़ डाउनलोड (WAV)</button>
           </div>
-          <p class="vc-ver">v1.1 · 23-12-2026</p>
-          <p class="stamp" style="padding-top:4px">v1.1 · 23-12-2026</p>
+          <p class="vc-ver">v1.4 · 23-12-2026</p>
+          <p class="stamp" style="padding-top:4px">v1.4 · 23-12-2026</p>
         </section>
       </div>
       <div id="vcToast" class="toast"></div>
@@ -3470,64 +3479,95 @@
         showToast(scriptLines.length ? scriptLines.length + ' लाइनें सेव हो गईं' : 'स्क्रिप्ट खाली है');
       }
       let promptAuto = true;
-      let promptManualScroll = false;
+      let promptRaf = 0;
+      let promptLastTs = 0;
+      let promptPos = 0;
+      /* प्रॉम्प्टर: सारी लाइनें एक लगातार पैराग्राफ — अलग-अलग पेज नहीं, धीरे-धीरे खुद स्क्रॉल */
+      function promptText() {
+        return scriptLines.join(' ');
+      }
+      function promptMaxScroll() {
+        const list = document.getElementById('promptList');
+        return list ? Math.max(0, list.scrollHeight - list.clientHeight) : 0;
+      }
+      function updatePromptProgress() {
+        const list = document.getElementById('promptList');
+        const prog = document.getElementById('promptProg');
+        const cnt = document.getElementById('promptCount');
+        const max = promptMaxScroll();
+        const pct = max > 0 ? Math.min(100, Math.round((list.scrollTop / max) * 100)) : 100;
+        if (prog) prog.style.width = pct + '%';
+        if (cnt) cnt.textContent = pct + '%';
+      }
       function renderPrompter() {
         const list = document.getElementById('promptList');
-        const cnt = document.getElementById('promptCount');
-        const prog = document.getElementById('promptProg');
         if (!list || !scriptLines.length) return;
-        const i = Math.max(0, Math.min(scriptLines.length - 1, scriptIdx));
-        if (list.children.length !== scriptLines.length) {
+        const text = promptText();
+        if (list.dataset.text !== text) {
           list.innerHTML = '';
-          scriptLines.forEach((line, idx) => {
-            const d = document.createElement('div');
-            d.className = 'p-line';
-            d.textContent = line;
-            d.dataset.i = idx;
-            d.addEventListener('click', () => {
-              scriptIdx = idx;
-              renderPrompter();
-              restartPromptTimer();
-            });
-            list.appendChild(d);
-          });
+          const para = document.createElement('div');
+          para.className = 'p-para';
+          para.textContent = text;
+          list.appendChild(para);
+          list.dataset.text = text;
         }
-        Array.from(list.children).forEach((el, idx) => {
-          el.className = 'p-line' + (idx === i ? ' cur' : (idx < i ? ' done' : ''));
-        });
-        const cur = list.children[i];
-        if (cur && !promptManualScroll && cur.scrollIntoView) {
-          cur.scrollIntoView({
-            block: 'center',
-            behavior: 'smooth'
-          });
-        }
-        if (cnt) cnt.textContent = (i + 1) + ' / ' + scriptLines.length;
-        if (prog) prog.style.width = Math.round(((i + 1) / scriptLines.length) * 100) + '%';
         const btn = document.getElementById('promptAutoBtn');
         if (btn) btn.textContent = promptAuto ? '⏱ ऑटो' : '✋ मैनुअल';
+        updatePromptProgress();
       }
-      function restartPromptTimer() {
-        clearInterval(scriptTimer);
-        scriptTimer = null;
+      function stopPromptScroll() {
+        if (promptRaf) cancelAnimationFrame(promptRaf);
+        promptRaf = 0;
+        promptLastTs = 0;
+      }
+      function promptScrollStep(ts) {
+        const list = document.getElementById('promptList');
+        if (!list || !promptAuto) {
+          stopPromptScroll();
+          return;
+        }
+        const max = promptMaxScroll();
+        if (max <= 0) {
+          promptRaf = requestAnimationFrame(promptScrollStep);
+          return;
+        }
+        const dt = promptLastTs ? Math.min(0.1, (ts - promptLastTs) / 1000) : 0;
+        promptLastTs = ts;
+        const pxPerSec = max / Math.max(1, scriptLines.length * scriptSpeed);
+        promptPos = Math.min(max, promptPos + pxPerSec * dt);
+        list.scrollTop = Math.round(promptPos);
+        updatePromptProgress();
+        if (promptPos < max - 0.5) {
+          promptRaf = requestAnimationFrame(promptScrollStep);
+        } else {
+          promptAuto = false;
+          promptRaf = 0;
+          renderPrompter();
+        }
+      }
+      function startPromptScroll() {
+        stopPromptScroll();
         if (!promptAuto) return;
-        scriptTimer = setInterval(() => {
-          if (scriptIdx < scriptLines.length - 1) {
-            scriptIdx++;
-            renderPrompter();
-          } else {
-            clearInterval(scriptTimer);
-            scriptTimer = null;
-          }
-        }, Math.max(1, scriptSpeed) * 1000);
+        const list = document.getElementById('promptList');
+        promptPos = list ? list.scrollTop : 0;
+        promptRaf = requestAnimationFrame(promptScrollStep);
       }
       function togglePromptAuto() {
         promptAuto = !promptAuto;
-        restartPromptTimer();
         renderPrompter();
+        if (promptAuto) startPromptScroll();
+        else stopPromptScroll();
         showToast(promptAuto ?
-          'ऑटो: हर ' + scriptSpeed + ' सेकंड में अगली लाइन' :
-          'मैनुअल: लाइन खुद चुनें या स्क्रॉल करें');
+          'ऑटो स्क्रॉल: पूरा पैराग्राफ लगभग ' + Math.max(1, scriptLines.length * scriptSpeed) + ' सेकंड में' :
+          'मैनुअल: उँगली से स्क्रॉल करें');
+      }
+      function promptRestart() {
+        const list = document.getElementById('promptList');
+        if (list) list.scrollTop = 0;
+        promptPos = 0;
+        promptAuto = true;
+        renderPrompter();
+        startPromptScroll();
       }
       /* ===== साझा रिकॉर्ड: स्टूडियो और क्लीनर दोनों में एक ही बटन ===== */
       function mixerRecOn() {
@@ -3556,33 +3596,41 @@
       setInterval(updateRecBar, 250);
       function startPrompter() {
         if (!scriptLines.length) return;
-        scriptIdx = 0;
-        promptManualScroll = false;
+        promptAuto = true;
         renderPrompter();
         const el = document.getElementById('prompter');
         if (el) el.classList.add('show');
-        restartPromptTimer();
+        const list = document.getElementById('promptList');
+        if (list) list.scrollTop = 0;
+        promptPos = 0;
+        updatePromptProgress();
+        startPromptScroll();
       }
       function stopPrompter() {
-        clearInterval(scriptTimer);
-        scriptTimer = null;
+        stopPromptScroll();
         const el = document.getElementById('prompter');
         if (el) el.classList.remove('show');
       }
-      function promptNextLine() {
-        if (scriptIdx < scriptLines.length - 1) {
-          scriptIdx++;
-          renderPrompter();
-          restartPromptTimer();
-        }
-      }
-      function promptPrevLine() {
-        if (scriptIdx > 0) {
-          scriptIdx--;
-          renderPrompter();
-          restartPromptTimer();
-        }
-      }
+      /* उँगली/माउस से स्क्रॉल करते ही ऑटो रुक जाए */
+      (function setupPromptManualScroll() {
+        const list = document.getElementById('promptList');
+        if (!list) return;
+        const pause = () => {
+          if (promptAuto) {
+            promptAuto = false;
+            stopPromptScroll();
+            renderPrompter();
+          }
+          promptPos = list.scrollTop;
+        };
+        list.addEventListener('touchstart', pause, {
+          passive: true
+        });
+        list.addEventListener('wheel', pause, {
+          passive: true
+        });
+        list.addEventListener('mousedown', pause);
+      })();
       // प्रॉम्प्टर को ऊपर-नीचे खींचकर रखें (म्यूज़िक ब्रेक में सुविधा)
       (function setupPrompterDrag() {
         const el = document.getElementById('prompter');
@@ -5307,6 +5355,7 @@
           };
           mediaRecorder.onstop = async () => {
             stopRecMeter();
+            if (typeof stopPrompter === 'function') stopPrompter();
             if (recStream) {
               recStream.getTracks().forEach(t => t.stop());
               recStream = null;
@@ -5323,8 +5372,11 @@
           };
           mediaRecorder.start();
           recStart = Date.now();
+          if (scriptLines.length && typeof startPrompter === 'function') startPrompter();
+          else showToast('स्क्रिप्ट खाली है — मिक्सर में 📝 स्क्रिप्ट से लाइनें सेव करें');
           $('#btnRec').classList.add('rec');
-          $('#recHint').textContent = 'रिकॉर्ड हो रहा है… रोकने के लिए दबाएँ';
+          const rhOn = $('#recHint');
+          if (rhOn) rhOn.textContent = 'रिकॉर्ड हो रहा है… रोकने के लिए दबाएँ';
           recTimer = setInterval(() => {
             $('#timer').textContent = fmtTime((Date.now() - recStart) / 1000);
           }, 200);
@@ -5337,7 +5389,8 @@
         }
         function resetRecordUI() {
           $('#btnRec').classList.remove('rec');
-          $('#recHint').textContent = 'ऊपर 🎙 रिकॉर्ड बटन से शुरू करें';
+          const rhOff = $('#recHint');
+          if (rhOff) rhOff.textContent = 'ऊपर 🎙 रिकॉर्ड बटन से शुरू करें';
           clearInterval(recTimer);
         }
         function startRecMeter() {
