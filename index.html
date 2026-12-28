@@ -76,7 +76,15 @@
       .btn-rec-on { background: var(--danger) !important; border-color: var(--danger) !important; animation: recPulse 1.1s infinite; }
       .btn-awake-on { background: var(--success); border-color: var(--success); color: #06231b; }
       @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-      footer .foot-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+      footer .foot-bar { display: flex; align-items: center; gap: 5px; width: 100%; flex-wrap: nowrap; }
+      footer .foot-item {
+        flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: inherit; font-size: 0.7rem; line-height: 1.1; color: var(--text);
+        background: #27272a; border: 1px solid var(--border); border-radius: 8px;
+        padding: 8px 7px; cursor: pointer; text-align: center;
+      }
+      footer .foot-item:active { filter: brightness(1.25); }
       /* ड्रैग के दौरान साफ़ संकेत: ट्रिम या मूव */
       /* स्क्रिप्ट प्रॉम्प्टर (रिकॉर्डिंग के दौरान अगली लाइन दिखे) */
       #prompter {
@@ -184,6 +192,23 @@
       }
       .sheet h3 { font-size: 0.95rem; color: var(--accent); margin-bottom: 2px; }
       .sheet .btn { justify-content: flex-start; padding: 11px 14px; }
+      .voice-sub { font-size: 0.8rem; color: #9aa3b5; }
+      .voice-list { display: flex; flex-direction: column; gap: 8px; }
+      .voice-row { display: grid; grid-template-columns: 1fr 58px; column-gap: 8px; row-gap: 1px; align-items: center; }
+      .voice-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+      .voice-name { min-width: 0; font-size: 0.88rem; }
+      .voice-val { font-size: 0.78rem; color: #9aa3b5; font-variant-numeric: tabular-nums; }
+      .voice-sl { width: 100%; height: 22px; accent-color: #ff9f1c; }
+      .voice-n { grid-column: 2; grid-row: 1 / span 2; width: 58px; padding: 7px; border-radius: 8px; background: #14161c;
+        color: #e8eaf0; border: 1px solid #33363f; font-family: inherit; font-size: 0.95rem; text-align: center; }
+      .voice-row.nosl .voice-n { grid-row: 1; }
+      #voiceSheet .sheet { max-height: 88vh; overflow-y: auto; }
+      .voice-range { display: flex; flex-direction: column; gap: 4px; }
+      .voice-range-row { display: flex; align-items: center; gap: 6px; }
+      .voice-range .voice-n { width: 72px; }
+      .sheet .txt-in { width: 100%; padding: 9px 10px; border-radius: 8px; background: #14161c; color: #e8eaf0;
+        border: 1px solid #33363f; font-family: inherit; font-size: 0.9rem; }
+      .chk-row { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #d5d9e2; }
 
       /* ============ वॉइस क्लीनर (स्क्रीन के अंदर सीमित स्टाइल) ============ */
 #vcScreen{
@@ -798,6 +823,12 @@
         <button class="btn" id="btnAwake" onclick="toggleKeepAwake()">📌 स्क्रीन ऑन</button>
         <button class="btn" onclick="openScriptSheet()">📝 स्क्रिप्ट</button>
         <button class="btn" onclick="openMergeSheet()">🔗 गीत मर्ज</button>
+        <button class="btn" onclick="openVoiceSheetForTrack()">🎭 आवाज़ बदलें</button>
+        <button class="btn" onclick="openSpeedSheet()">⏩ गति</button>
+        <button class="btn" onclick="openCopySheet()">✂️ हिस्सा</button>
+        <button class="btn" onclick="openAllSheet()">🎛 सब पर</button>
+        <button class="btn" onclick="openClickSheet()">🥁 क्लिक</button>
+        <button class="btn" onclick="exportMp3Mix()">📤 MP3 शेयर</button>
         <button class="btn btn-install" id="btnInstall" style="display: none;" onclick="installApp()">⬇️ ऐप इंस्टॉल करें</button>
       </div>
     </header>
@@ -833,10 +864,11 @@
     <div class="floating-controls" id="floatingControls"></div>
     <!-- निचला एक्सपोर्ट बार -->
     <footer>
-      <div style="font-size: 0.78rem; color: var(--text-muted);" id="trackCountLabel">0 ट्रैक जुड़े हैं</div>
-      <div class="foot-btns">
-        <button class="btn" onclick="openProjectSheet()">📂 प्रोजेक्ट</button>
-        <button class="btn btn-accent" onclick="exportMixedAudio()">💾 सभी एक साथ सेव करें</button>
+      <div class="foot-bar">
+        <span class="foot-item" id="trackCountLabel">0 ट्रैक जुड़े हैं</span>
+        <button class="foot-item" onclick="undoTimeline()">↶ अनडू</button>
+        <button class="foot-item" onclick="openProjectSheet()">📂 प्रोजेक्ट</button>
+        <button class="foot-item" onclick="exportMixedAudio()">💾 सभी एक साथ सेव करें</button>
       </div>
     </footer>
     <!-- स्क्रिप्ट शीट (लिरिक्स/लाइनें) -->
@@ -866,6 +898,15 @@
             oninput="setMicGain(this.value)">
           <span class="fc-val" id="micGainVal">100%</span>
         </div>
+        <h3 style="margin-top:6px;">🎧 सुनने की आवाज़</h3>
+        <div class="mic-steps">रिकॉर्ड करते समय हेडफ़ोन में गाइड और बाकी ट्रैक कितने तेज़ सुनाई दें। यह सिर्फ़ कान के लिए है — सेव होने वाले गाने पर असर नहीं।</div>
+        <div class="fc-row">
+          <input type="range" id="monitorSlider" class="fc-slider" min="0.2" max="1.5" step="0.05" value="1"
+            oninput="setMonitorGain(this.value)">
+          <span class="fc-val" id="monitorVal">100%</span>
+        </div>
+        <label class="chk-row"><input type="checkbox" id="recMixGuide" onchange="setRecMixGuide(this.checked)"> रिकॉर्डिंग में गाइड/बाकी ट्रैक भी मिलाएँ</label>
+        <label class="chk-row"><input type="checkbox" id="liveMonChk" onchange="setLiveMonitor(this.checked)"> 🎧 रिकॉर्ड करते समय अपनी आवाज़ सुनें (हेडफ़ोन लगाकर)</label>
         <button class="btn" onclick="closeMicGainSheet()" style="justify-content: center;">बंद करें</button>
       </div>
     </div>
@@ -900,6 +941,11 @@
         <button class="btn" onclick="loadProject()">📥 इस डिवाइस से खोलें</button>
         <button class="btn" onclick="exportProjectFile()">⬇️ फ़ाइल में एक्सपोर्ट (.json)</button>
         <button class="btn" onclick="pickProjectFile()">📤 फ़ाइल से इम्पोर्ट करें</button>
+        <h3 style="margin-top:4px;">🎵 गाने की जानकारी</h3>
+        <input class="txt-in" id="songTitle" placeholder="गीत का नाम" oninput="setSongInfo('title', this.value)">
+        <input class="txt-in" id="songLyric" placeholder="शब्द (गीतकार)" oninput="setSongInfo('lyric', this.value)">
+        <input class="txt-in" id="songSinger" placeholder="गायक" oninput="setSongInfo('singer', this.value)">
+        <div class="mic-steps">यह नाम सेव होने वाली फ़ाइल के नाम में आएगा।</div>
         <button class="btn" onclick="closeProjectSheet()" style="justify-content: center;">बंद करें</button>
       </div>
     </div>
@@ -916,6 +962,175 @@
       </div>
     </div>
     <input type="file" id="mergeInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm" multiple style="display: none">
+    <!-- 🎭 आवाज़ बदलने की शीट -->
+    <div class="sheet-backdrop" id="voiceSheet" onclick="if (event.target === this) closeVoiceSheet()">
+      <div class="sheet">
+        <h3>🎭 आवाज़ बदलें (आपकी ही आवाज़ पर असर)</h3>
+        <div class="mic-steps" id="voiceWho">—</div>
+        <div class="voice-sub">👥 पट्टी (स्लाइडर) से असर कम-ज़्यादा करें — कितनी गहरी, कितने साल का बच्चा, कितनी गूँज। और आगे लिखें कितने लोग (0 = नहीं, 12 तक)।</div>
+        <div class="voice-range">
+          <span class="voice-sub">कहाँ लगाएँ (सेकंड में) — 0 रहने दें तो पूरा गाना</span>
+          <div class="voice-range-row">
+            <input class="voice-n" id="vFrom" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ से">
+            <span class="voice-sub">से</span>
+            <input class="voice-n" id="vTo" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ तक">
+            <span class="voice-sub">तक</span>
+          </div>
+        </div>
+        <div class="voice-list">
+          <div class="voice-row nosl">
+            <div class="voice-head"><span class="voice-name">अपनी ही आवाज़</span></div>
+            <input class="voice-n" id="vn_orig" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+          <div class="voice-row">
+            <div class="voice-head"><span class="voice-name">गहरी (पुरुष जैसी)</span><span class="voice-val" id="vv_deep">4.5</span></div>
+            <input class="voice-sl" id="vs_deep" type="range" min="1" max="9" step="0.5" value="4.5" oninput="voiceValUpdate('deep')" aria-label="कितनी गहरी">
+            <input class="voice-n" id="vn_deep" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+          <div class="voice-row">
+            <div class="voice-head"><span class="voice-name">महिला जैसी</span><span class="voice-val" id="vv_female">3.5</span></div>
+            <input class="voice-sl" id="vs_female" type="range" min="1" max="8" step="0.5" value="3.5" oninput="voiceValUpdate('female')" aria-label="कितनी पतली">
+            <input class="voice-n" id="vn_female" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+          <div class="voice-row">
+            <div class="voice-head"><span class="voice-name">बच्चे जैसी</span><span class="voice-val" id="vv_child">8 साल</span></div>
+            <input class="voice-sl" id="vs_child" type="range" min="3" max="12" step="1" value="8" oninput="voiceValUpdate('child')" aria-label="कितने साल का">
+            <input class="voice-n" id="vn_child" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+          <div class="voice-row">
+            <div class="voice-head"><span class="voice-name">🤖 रोबोट</span><span class="voice-val" id="vv_robot">80%</span></div>
+            <input class="voice-sl" id="vs_robot" type="range" min="0" max="100" step="5" value="80" oninput="voiceValUpdate('robot')" aria-label="कितना रोबोट">
+            <input class="voice-n" id="vn_robot" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+          <div class="voice-row">
+            <div class="voice-head"><span class="voice-name">🔁 गूँज</span><span class="voice-val" id="vv_echo">70%</span></div>
+            <input class="voice-sl" id="vs_echo" type="range" min="0" max="100" step="5" value="70" oninput="voiceValUpdate('echo')" aria-label="कितनी गूँज">
+            <input class="voice-n" id="vn_echo" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
+          </div>
+        </div>
+        <button class="btn" onclick="previewVoiceMix()">▶ सुनकर देखें (12 सेकंड)</button>
+        <button class="btn btn-accent" onclick="applyVoiceMix()" style="justify-content: center;">✔ जो लिखा है, सब एक साथ लगाएँ</button>
+        <button class="btn" onclick="closeVoiceSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- 🎵 सुर सुधार शीट -->
+    <div class="sheet-backdrop" id="tuneSheet" onclick="if (event.target === this) closeTuneSheet()">
+      <div class="sheet">
+        <h3>🎵 सुर सुधार</h3>
+        <div class="mic-steps" id="tuneWho">—</div>
+        <div class="fc-row" style="margin-top:6px;">
+          <input type="range" id="tuneSlider" class="fc-slider" min="0" max="100" step="5" value="60"
+            oninput="document.getElementById('tuneVal').textContent = this.value + '%'">
+          <span class="fc-val" id="tuneVal">60%</span>
+        </div>
+        <div class="mic-steps">हल्का सुधार: हर फ्रेम का सुर पकड़कर आवाज़ को पास के सुर की तरफ़ थोड़ा खींचता है (100% पर भी ज़्यादा से ज़्यादा आधा सेमीटोन)। नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।</div>
+        <button class="btn" onclick="previewTune()">▶ सुनकर देखें (12 सेकंड)</button>
+        <button class="btn btn-accent" onclick="applyTune()">✔ सुर सुधार लगाएँ</button>
+        <button class="btn" onclick="closeTuneSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- ⏩ गति शीट -->
+    <div class="sheet-backdrop" id="speedSheet" onclick="if (event.target === this) closeSpeedSheet()">
+      <div class="sheet">
+        <h3>⏩ गति (तेज़ / धीमी)</h3>
+        <div class="mic-steps" id="speedWho">—</div>
+        <div class="fc-row" style="margin-top:6px;">
+          <input type="range" id="speedSlider" class="fc-slider" min="0.5" max="2" step="0.05" value="1"
+            oninput="document.getElementById('speedVal').textContent = this.value + 'x'">
+          <span class="fc-val" id="speedVal">1x</span>
+        </div>
+        <div class="voice-range">
+          <span class="voice-sub">कहाँ लगाएँ (सेकंड में) — 0 रहने दें तो पूरा गाना</span>
+          <div class="voice-range-row">
+            <input class="voice-n" id="spFrom" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ से">
+            <span class="voice-sub">से</span>
+            <input class="voice-n" id="spTo" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ तक">
+            <span class="voice-sub">तक</span>
+          </div>
+        </div>
+        <div class="mic-steps">आवाज़ का सुर वही रहेगा, सिर्फ़ तेज़ या धीमी होगी। नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।</div>
+        <button class="btn btn-accent" onclick="applySpeed()">✔ गति लगाएँ</button>
+        <button class="btn" onclick="closeSpeedSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- ✂️ हिस्सा कॉपी शीट -->
+    <div class="sheet-backdrop" id="copySheet" onclick="if (event.target === this) closeCopySheet()">
+      <div class="sheet">
+        <h3>✂️ हिस्सा कॉपी करके आगे लगाएँ</h3>
+        <div class="mic-steps" id="copyWho">—</div>
+        <div class="voice-range-row" style="margin-top:4px;">
+          <input class="voice-n" id="cpFrom" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ से">
+          <span class="voice-sub">से</span>
+          <input class="voice-n" id="cpTo" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ तक">
+          <span class="voice-sub">तक</span>
+          <span class="voice-sub">→</span>
+          <input class="voice-n" id="cpAt" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="कहाँ लगाएँ">
+          <span class="voice-sub">सेकंड पर</span>
+        </div>
+        <div class="mic-steps">जैसे मुखड़ा 0–20 सेकंड से कॉपी करके 95 सेकंड पर लगा दें। नया ट्रैक बनेगा, पुराना वैसा ही रहेगा।</div>
+        <button class="btn btn-accent" onclick="applySectionCopy()">✔ कॉपी करके लगाएँ</button>
+        <button class="btn" onclick="closeCopySheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- 🎛 सब ट्रैक पर एक साथ शीट -->
+    <div class="sheet-backdrop" id="allSheet" onclick="if (event.target === this) closeAllSheet()">
+      <div class="sheet">
+        <h3>🎛 सब ट्रैक पर एक साथ</h3>
+        <div class="mic-steps" id="allWho">—</div>
+        <div class="fc-row" style="margin-top:6px;">
+          <input type="range" id="allVolSlider" class="fc-slider" min="20" max="150" step="5" value="100"
+            oninput="document.getElementById('allVolVal').textContent = this.value + '%'">
+          <span class="fc-val" id="allVolVal">100%</span>
+        </div>
+        <button class="btn" onclick="applyAllVolume()">✔ सारे ट्रैक की आवाज़ इतनी करें</button>
+        <div class="fc-row">
+          <input type="range" id="allTuneSlider" class="fc-slider" min="0" max="100" step="5" value="60"
+            oninput="document.getElementById('allTuneVal').textContent = this.value + '%'">
+          <span class="fc-val" id="allTuneVal">60%</span>
+        </div>
+        <div class="mic-steps">सुर सुधार आवाज़ के लिए है — गाइड/संगीत वाले ट्रैक पर न लगाएँ।</div>
+        <button class="btn" onclick="applyTuneAll()">✔ सब पर सुर सुधार</button>
+        <button class="btn" onclick="closeAllSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- 🎛 ट्रैक इफ़ेक्ट शीट -->
+    <div class="sheet-backdrop" id="trackFxSheet" onclick="if (event.target === this) closeTrackFxSheet()">
+      <div class="sheet">
+        <h3>🎛 इस ट्रैक पर इफ़ेक्ट</h3>
+        <div class="mic-steps" id="fxWho">—</div>
+        <div class="fc-row"><span class="voice-sub">बास</span>
+          <input type="range" id="fxBass" class="fc-slider" min="-12" max="12" step="1" value="0"
+            oninput="document.getElementById('fxBassVal').textContent = this.value + ' dB'">
+          <span class="fc-val" id="fxBassVal">0 dB</span></div>
+        <div class="fc-row"><span class="voice-sub">चमक</span>
+          <input type="range" id="fxTreble" class="fc-slider" min="-12" max="12" step="1" value="0"
+            oninput="document.getElementById('fxTrebleVal').textContent = this.value + ' dB'">
+          <span class="fc-val" id="fxTrebleVal">0 dB</span></div>
+        <div class="fc-row"><span class="voice-sub">दबाव</span>
+          <input type="range" id="fxComp" class="fc-slider" min="0" max="100" step="5" value="0"
+            oninput="document.getElementById('fxCompVal').textContent = this.value + '%'">
+          <span class="fc-val" id="fxCompVal">0%</span></div>
+        <div class="fc-row"><span class="voice-sub">गूँज</span>
+          <input type="range" id="fxReverb" class="fc-slider" min="0" max="100" step="5" value="0"
+            oninput="document.getElementById('fxReverbVal').textContent = this.value + '%'">
+          <span class="fc-val" id="fxReverbVal">0%</span></div>
+        <div class="mic-steps">दबाव = कंप्रेसर (तेज़-धीमी आवाज़ बराबर)। इफ़ेक्ट इसी ट्रैक पर लगेगा; अनडू से वापस भी ला सकते हैं।</div>
+        <button class="btn btn-accent" onclick="applyTrackFx()">✔ इफ़ेक्ट लगाएँ</button>
+        <button class="btn" onclick="closeTrackFxSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
+    <!-- 🥁 क्लिक (मेट्रोनोम) शीट -->
+    <div class="sheet-backdrop" id="clickSheet" onclick="if (event.target === this) closeClickSheet()">
+      <div class="sheet">
+        <h3>🥁 क्लिक (बीट)</h3>
+        <div class="mic-steps">गाना चलाते या रिकॉर्ड करते समय हर बीट पर टिक बजेगी — साथ गाने में ताल बनी रहेगी। हेडफ़ोन लगाकर गाएँ।</div>
+        <label class="chk-row"><input type="checkbox" id="clickChk" onchange="setClickOn(this.checked)"> क्लिक चालू</label>
+        <div class="fc-row"><span class="voice-sub">गति (BPM)</span>
+          <input type="range" id="clickBpmSlider" class="fc-slider" min="60" max="180" step="1" value="90" oninput="setClickBpm(this.value)">
+          <span class="fc-val" id="clickBpmVal">90</span></div>
+        <button class="btn" onclick="closeClickSheet()" style="justify-content: center;">बंद करें</button>
+      </div>
+    </div>
     <!-- मैसेज टोस्ट -->
     <!-- ================= वॉइस क्लीनर स्क्रीन ================= -->
     <section id="vcScreen">
@@ -969,12 +1184,13 @@
             <button id="btnReset" class="ghost small">रीसेट</button>
             <button id="btnUndo" class="ghost small">↶ अनडू</button>
             <button id="vcToMixer" class="ghost small js-to-mixer">＋ मिक्सर</button>
+            <button id="vcVoice" class="ghost small" type="button">🎭 आवाज़</button>
             <div class="sf-exports">
               <button id="btnWav" class="primary">↓ WAV</button>
               <button id="btnMp3" class="primary">↓ MP3</button>
             </div>
           </div>
-          <p class="vc-ver">v1.9 · 23-12-2026</p>
+          <p class="vc-ver">v3.6 · 28-12-2026</p>
         </section>
       </div>
       <div id="vcToast" class="toast"></div>
@@ -1504,6 +1720,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         pausedAt = (audioCtx.currentTime - playbackStartTime) * playbackRate;
         isPlaying = false;
         stopActiveSources();
+        if (typeof stopClick === 'function') stopClick();
         if (rafId) cancelAnimationFrame(rafId);
         updatePlayButtonUI();
       }
@@ -1522,6 +1739,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         const files = Array.from(e.target.files);
         if (!files.length) return;
         ensureAudioContext();
+        pushUndo();
         setLoading(true, `${files.length} ऑडियो फ़ाइलें लोड हो रही हैं...`);
         let addedCount = 0;
         let failedCount = 0;
@@ -1614,6 +1832,34 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           drawWaveform(clip, track);
         });
         renderFloatingControls();
+        scheduleAutosave();
+      }
+      /* ===== अपने आप सेव — ट्रैक बदलते ही पीछे-पीछे सेव ===== */
+      let autosaveTimer = null, autosaveBusy = false;
+      function scheduleAutosave(){
+        if (autosaveTimer) clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(doAutosave, 2500);
+      }
+      async function doAutosave(){
+        if (autosaveBusy || !tracks.length) return;
+        autosaveBusy = true;
+        try {
+          const data = {
+            savedAt: Date.now(),
+            tracks: tracks.map(t => Object.assign(trackMeta(t), { blob: t.file || null }))
+          };
+          await idbPut('autosave', data);
+        } catch (e) {}
+        autosaveBusy = false;
+      }
+      async function tryRestoreAutosave(){
+        try {
+          if (tracks.length) return;
+          const data = await idbGet('autosave');
+          if (!data || !data.tracks || !data.tracks.length) return;
+          const ok = await restoreTracks(data.tracks);
+          if (ok) showToast('पिछला काम अपने आप वापस आ गया');
+        } catch (e) {}
       }
       // ट्रैक चुनें और कंट्रोल पैनल दिखाएं
       function selectTrack(id) {
@@ -1645,7 +1891,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                     <div class="fc-vol-wrap">
                         <span style="font-size:0.9rem;">🔊</span>
                         <input type="range" class="th-vol-slider" min="0" max="1" step="0.01" value="${track.volume}"
-                            oninput="changeVolume('${track.id}', this.value)">
+                            onpointerdown="pushUndo()" oninput="changeVolume('${track.id}', this.value)">
                         <span class="th-vol-val" id="volval_${track.id}">${Math.round(track.volume * 100)}%</span>
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1654,6 +1900,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                         <button class="mini-btn ${document.body.classList.contains('trim-mode') ? 'active-trim' : ''}" onclick="toggleTrimMode()">✂️ ट्रिम मोड</button>
                         <button class="mini-btn ${track.loop ? 'active-loop' : ''}" onclick="toggleLoop('${track.id}')">🔁 लूप</button>
                         <button class="mini-btn" onclick="duplicateTrack('${track.id}')">⧉ कॉपी</button>
+                        <button class="mini-btn" onclick="openVoiceSheetForTrack()">🎭 आवाज़</button>
+                        <button class="mini-btn" onclick="openTuneSheet()">🎵 सुर सुधार</button>
+                        <button class="mini-btn" onclick="openTrackFxSheet()">🎛 इफ़ेक्ट</button>
                         <button class="mini-btn" onclick="exportSingleTrack('${track.id}')">⬇ सेव</button>
                         <button class="mini-btn" style="background:var(--danger); border-color:var(--danger);" onclick="removeTrack('${track.id}')">🗑</button>
                     </div>
@@ -1662,12 +1911,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                     <span class="fc-label">✂️ ट्रिम</span>
                     <div class="fc-sub">
                         <input type="range" class="fc-slider" min="0" max="${bufDur}" step="0.01" value="${track.trimStart}"
-                            oninput="changeTrim('${track.id}', 'start', this.value)">
+                            onpointerdown="pushUndo()" oninput="changeTrim('${track.id}', 'start', this.value)">
                         <span class="fc-val" id="trimstart_${track.id}">${track.trimStart.toFixed(2)}s</span>
                     </div>
                     <div class="fc-sub">
                         <input type="range" class="fc-slider" min="0" max="${bufDur}" step="0.01" value="${track.trimEnd}"
-                            oninput="changeTrim('${track.id}', 'end', this.value)">
+                            onpointerdown="pushUndo()" oninput="changeTrim('${track.id}', 'end', this.value)">
                         <span class="fc-val" id="trimend_${track.id}">${track.trimEnd.toFixed(2)}s</span>
                     </div>
                     <button class="mini-btn" onclick="resetTrim('${track.id}')">पूरा</button>
@@ -1677,13 +1926,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                     <div class="fc-sub">
                         <span class="fc-hint">इन</span>
                         <input type="range" class="fc-slider" min="0" max="${fadeMax}" step="0.05" value="${track.fadeIn}"
-                            oninput="changeFade('${track.id}', 'in', this.value)">
+                            onpointerdown="pushUndo()" oninput="changeFade('${track.id}', 'in', this.value)">
                         <span class="fc-val" id="fadein_${track.id}">${track.fadeIn.toFixed(2)}s</span>
                     </div>
                     <div class="fc-sub">
                         <span class="fc-hint">आउट</span>
                         <input type="range" class="fc-slider" min="0" max="${fadeMax}" step="0.05" value="${track.fadeOut}"
-                            oninput="changeFade('${track.id}', 'out', this.value)">
+                            onpointerdown="pushUndo()" oninput="changeFade('${track.id}', 'out', this.value)">
                         <span class="fc-val" id="fadeout_${track.id}">${track.fadeOut.toFixed(2)}s</span>
                     </div>
                 </div>
@@ -1696,6 +1945,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         let initialLeft = 0;
         let startVirtual = 0;
         const begin = (clientX) => {
+          pushUndo();
           selectedTrackId = track.id;
           document.querySelectorAll('.audio-clip.selected, .track-header-item.selected').forEach(node => node.classList.remove('selected'));
           el.classList.add('selected');
@@ -1788,7 +2038,32 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         renderTracks();
         updateLiveGains();
       }
+      /* ===== ↶ अनडू — पिछली हालत में वापस ===== */
+      let undoStack = [];
+      function pushUndo(){
+        try {
+          undoStack.push({
+            tracks: tracks.map(t => Object.assign({}, t)),
+            selected: selectedTrackId,
+            pausedAt: pausedAt
+          });
+          if (undoStack.length > 15) undoStack.shift();
+        } catch (e) {}
+      }
+      function undoTimeline(){
+        if (!undoStack.length){ showToast('अनडू के लिए कुछ नहीं'); return; }
+        const s = undoStack.pop();
+        if (isPlaying) pauseAll();
+        tracks = s.tracks;
+        selectedTrackId = s.selected;
+        pausedAt = s.pausedAt || 0;
+        renderTracks();
+        buildRuler();
+        updatePlayheadUI(pausedAt);
+        showToast('पिछली हालत पर वापस आ गया');
+      }
       function removeTrack(id) {
+        pushUndo();
         tracks = tracks.filter(t => t.id !== id);
         if (selectedTrackId === id) selectedTrackId = null;
         if (isPlaying) pauseAll();
@@ -1822,9 +2097,21 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         }
         return track.muted ? 0 : track.volume;
       }
+      let monitorGain = 1;
+      function setMonitorGain(v){
+        monitorGain = Math.max(0.2, Math.min(1.5, parseFloat(v) || 1));
+        const lb = document.getElementById('monitorVal');
+        if (lb) lb.textContent = Math.round(monitorGain * 100) + '%';
+        updateLiveGains();
+        try { localStorage.setItem('monitorGain', String(monitorGain)); } catch (e) {}
+      }
+      try {
+        const savedMon = parseFloat(localStorage.getItem('monitorGain'));
+        if (!isNaN(savedMon)) monitorGain = Math.max(0.2, Math.min(1.5, savedMon));
+      } catch (e) {}
       function updateLiveGains() {
         activeSources.forEach(item => {
-          item.gainNode.gain.value = getEffectiveVolume(item.track);
+          item.gainNode.gain.value = getEffectiveVolume(item.track) * monitorGain;
         });
       }
       // प्लेबैक कंट्रोल
@@ -1842,11 +2129,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         playbackStartTime = now - (offsetSec / playbackRate);
         stopActiveSources();
         tracks.forEach(track => {
-          const effVol = getEffectiveVolume(track);
+          const effVol = getEffectiveVolume(track) * monitorGain;
           if (effVol <= 0) return;
           const node = scheduleClip(audioCtx, track, getMixBus(), now, offsetSec, effVol, false);
           if (node) activeSources.push({ source: node.source, gainNode: node.gainNode, track });
         });
+        if (typeof startClickLoop === 'function') startClickLoop(offsetSec);
       }
       // 5 सेकंड आगे या पीछे जाने के लिए
       function skipTime(deltaSec) {
@@ -1920,40 +2208,45 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         }
       }
       // सभी ट्रैक्स को एक साथ मिक्स करके WAV में एक्सपोर्ट करें
+      /* पूरा मिक्स ऑफ़लाइन रेंडर करो (WAV और MP3 दोनों इसी का उपयोग करते हैं) */
+      async function renderMixBuffer() {
+        const totalDuration = tracks.reduce((max, t) => Math.max(max, t.startTime + t.duration), 0);
+        if (totalDuration <= 0) return null;
+        const sampleRate = 44100;
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const offlineCtx = new OfflineCtx(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+        // मास्टर बस + लिमिटर: मिलाकर आवाज़ 1 से ऊपर जाने पर फटने से बचाएँ
+        const bus = offlineCtx.createGain();
+        bus.gain.value = 0.9;
+        const lim = offlineCtx.createDynamicsCompressor();
+        lim.threshold.value = -3;
+        lim.knee.value = 0;
+        lim.ratio.value = 20;
+        lim.attack.value = 0.003;
+        lim.release.value = 0.12;
+        bus.connect(lim);
+        lim.connect(offlineCtx.destination);
+        tracks.forEach(track => {
+          const effVol = getEffectiveVolume(track);
+          if (effVol <= 0) return;
+          scheduleClip(offlineCtx, track, bus, 0, 0, effVol, true);
+        });
+        return await offlineCtx.startRendering();
+      }
       async function exportMixedAudio() {
         if (tracks.length === 0) {
           showToast('सेव करने के लिए कम से कम 1 ऑडियो जोड़ें');
           return;
         }
-        const totalDuration = tracks.reduce((max, t) => Math.max(max, t.startTime + t.duration), 0);
-        if (totalDuration <= 0) return;
         setLoading(true, 'सभी ऑडियो मिक्स करके सेव हो रहे हैं...');
         try {
-          const sampleRate = 44100;
-          const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-          const offlineCtx = new OfflineCtx(2, Math.ceil(totalDuration * sampleRate), sampleRate);
-          // मास्टर बस + लिमिटर: मिलाकर आवाज़ 1 से ऊपर जाने पर फटने से बचाएँ
-          const bus = offlineCtx.createGain();
-          bus.gain.value = 0.9;
-          const lim = offlineCtx.createDynamicsCompressor();
-          lim.threshold.value = -3;
-          lim.knee.value = 0;
-          lim.ratio.value = 20;
-          lim.attack.value = 0.003;
-          lim.release.value = 0.12;
-          bus.connect(lim);
-          lim.connect(offlineCtx.destination);
-          tracks.forEach(track => {
-            const effVol = getEffectiveVolume(track);
-            if (effVol <= 0) return;
-            scheduleClip(offlineCtx, track, bus, 0, 0, effVol, true);
-          });
-          const renderedBuffer = await offlineCtx.startRendering();
+          const renderedBuffer = await renderMixBuffer();
+          if (!renderedBuffer) return;
           const wavBlob = audioBufferToWav(renderedBuffer);
           const url = URL.createObjectURL(wavBlob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'mixed_audio_studio.wav';
+          a.download = songFileBase() + '.wav';
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -1962,6 +2255,36 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         } catch (err) {
           console.error(err);
           showToast('मिक्स सेव करने में समस्या आई');
+        } finally {
+          setLoading(false);
+        }
+      }
+      /* फ़ोन में साझा करो (WhatsApp आदि), नहीं तो डाउनलोड */
+      async function shareOrSave(blob, name) {
+        try {
+          const file = new File([blob], name, { type: blob.type || 'audio/mpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: name });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        downloadBlob(blob, name);
+        showToast('फ़ाइल सेव हो गई');
+      }
+      async function exportMp3Mix() {
+        if (tracks.length === 0) { showToast('पहले ऑडियो जोड़ें'); return; }
+        if (!window.vcApi || typeof window.vcApi.encodeMp3 !== 'function') { showToast('MP3 बनाना उपलब्ध नहीं'); return; }
+        setLoading(true, 'MP3 बन रहा है…');
+        try {
+          const renderedBuffer = await renderMixBuffer();
+          if (!renderedBuffer) return;
+          const mp3 = window.vcApi.encodeMp3(renderedBuffer, 160);
+          await shareOrSave(mp3, songFileBase() + '.mp3');
+        } catch (err) {
+          console.error(err);
+          showToast('MP3 नहीं बन सका');
         } finally {
           setLoading(false);
         }
@@ -2258,6 +2581,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       // किनारा पकड़कर ट्रिम / लंबाई बदलने का ड्रैग
       // (सफ़ेद हैंडल से या क्लिप के किनारे को सीधे पकड़कर — दोनों तरह से)
       function beginEdgeTrim(clipEl, track, which, startX) {
+        pushUndo();
         const init = {
           startTime: track.startTime,
           duration: track.duration,
@@ -2360,6 +2684,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       function resetTrim(id) {
         const t = tracks.find(x => x.id === id);
         if (!t) return;
+        pushUndo();
         t.trimStart = 0;
         t.trimEnd = t.buffer.duration;
         if (!t.loop) t.duration = t.trimEnd - t.trimStart;
@@ -2384,6 +2709,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       function toggleLoop(id) {
         const t = tracks.find(x => x.id === id);
         if (!t) return;
+        pushUndo();
         const pos = currentPos();
         t.loop = !t.loop;
         if (t.loop) {
@@ -2413,6 +2739,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       function duplicateTrack(id) {
         const t = tracks.find(x => x.id === id);
         if (!t) return;
+        pushUndo();
         const copy = makeTrack({
           name: t.name.replace(/(\.[^.]+)$/, ' (कॉपी)$1'),
           file: t.file,
@@ -2487,6 +2814,17 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
             mime = options.find(m => MediaRecorder.isTypeSupported(m)) || '';
           }
+          // 🎧 रिकॉर्ड करते समय अपनी आवाज़ सुनना (हेडफ़ोन)
+          if (liveMonitorOn){
+            try {
+              const lmSrc = audioCtx.createMediaStreamSource(recStream);
+              const lmGain = audioCtx.createGain();
+              lmGain.gain.value = 0.8;
+              lmSrc.connect(lmGain);
+              lmGain.connect(audioCtx.destination);
+              liveMonNode = lmGain;
+            } catch (e) { console.warn('live monitor failed', e); }
+          }
           // माइक गेन लगाकर रिकॉर्ड करें (0.5x से 3x)
           let recStreamForRec = recStream;
           try {
@@ -2534,6 +2872,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       function cleanupRecording() {
         if (recTimer) clearInterval(recTimer);
         recTimer = null;
+        if (liveMonNode){ try { liveMonNode.disconnect(); } catch (e) {} liveMonNode = null; }
         if (recStream) {
           recStream.getTracks().forEach(tr => tr.stop());
           recStream = null;
@@ -2560,10 +2899,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           ensureAudioContext();
           const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
           const stamp = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+          let finalBuf = buf, finalBlob = blob, finalName = 'रिकॉर्डिंग ' + stamp + '.webm';
+          if (recMixGuide && tracks.length){
+            try {
+              finalBuf = await renderMixWithRecording(buf, recStartPos);
+              finalBlob = audioBufferToWav(finalBuf);
+              finalName = 'रिकॉर्डिंग ' + stamp + ' (गाइड सहित).wav';
+            } catch (e) { console.warn('guide mix failed', e); }
+          }
+          pushUndo();
           tracks.push(makeTrack({
-            name: 'रिकॉर्डिंग ' + stamp + '.webm',
-            file: blob,
-            buffer: buf,
+            name: finalName,
+            file: finalBlob,
+            buffer: finalBuf,
             startTime: recStartPos
           }));
           renderTracks();
@@ -2692,7 +3040,31 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           color: t.color
         };
       }
+
+      /* ===== 🎵 गाने की जानकारी (नाम / शब्द / गायक) ===== */
+      let songInfo = { title: '', lyric: '', singer: '' };
+      try { const si = JSON.parse(localStorage.getItem('songInfo') || 'null'); if (si) Object.assign(songInfo, si); } catch (e) {}
+      function setSongInfo(k, v){
+        songInfo[k] = String(v || '');
+        try { localStorage.setItem('songInfo', JSON.stringify(songInfo)); } catch (e) {}
+      }
+      function fillSongInfo(){
+        const a = document.getElementById('songTitle'), b = document.getElementById('songLyric'), c = document.getElementById('songSinger');
+        if (a) a.value = songInfo.title || '';
+        if (b) b.value = songInfo.lyric || '';
+        if (c) c.value = songInfo.singer || '';
+      }
+      function songFileBase(){
+        const t = (songInfo.title || '').trim();
+        const l = (songInfo.lyric || '').trim();
+        const s2 = (songInfo.singer || '').trim();
+        let n = t || 'gana';
+        if (l) n += ' - शब्द ' + l;
+        if (s2) n += ' - गायक ' + s2;
+        return n.replace(/[\\/:*?"<>|]/g, '_');
+      }
       function openProjectSheet() {
+        fillSongInfo();
         const el = document.getElementById('projectSheet');
         if (el) el.classList.add('show');
       }
@@ -2717,6 +3089,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           stopActiveSources();
           updatePlayButtonUI();
         }
+        pushUndo();
         tracks = out;
         selectedTrackId = null;
         pausedAt = 0;
@@ -2958,6 +3331,894 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             '<button class="mini-btn" style="background:var(--danger);border-color:var(--danger)" onclick="removeMergeFile(' + i + ')">✕</button>' +
           '</div>').join('');
       }
+      /* ================= 🎭 आवाज़ बदलें (वॉइस वेरिएशन) ================= */
+      const VOICE_KINDS = {
+        orig:   { label: 'अपनी आवाज़' },
+        deep:   { label: 'गहरी',  min: 1,  max: 9,   step: 0.5, def: 4.5, unit: '' },
+        female: { label: 'महिला', min: 1,  max: 8,   step: 0.5, def: 3.5, unit: '' },
+        child:  { label: 'बच्चा', min: 3,  max: 12,  step: 1,   def: 8,   unit: ' साल' },
+        robot:  { label: 'रोबोट', min: 0,  max: 100, step: 5,   def: 80,  unit: '%' },
+        echo:   { label: 'गूँज',  min: 0,  max: 100, step: 5,   def: 70,  unit: '%' }
+      };
+      function voiceValUpdate(kind){
+        const k = VOICE_KINDS[kind]; if (!k) return;
+        const sl = document.getElementById('vs_' + kind), vv = document.getElementById('vv_' + kind);
+        if (sl && vv) vv.textContent = sl.value + (k.unit || '');
+      }
+      function voicePartLabel(p){
+        const k = VOICE_KINDS[p.kind] || {};
+        if (p.kind === 'orig' || p.amt == null) return k.label + ' × ' + p.n;
+        if (p.kind === 'child') return 'बच्चा ' + p.amt + ' साल × ' + p.n;
+        if (p.kind === 'robot' || p.kind === 'echo') return k.label + ' ' + p.amt + '% × ' + p.n;
+        return k.label + ' ' + p.amt + ' × ' + p.n;
+      }
+      let voiceSrcBuffer = null, voiceSrcName = '', voiceSrcMode = 'track', voiceSrcStart = 0;
+
+      /* पिच बदलना — resample + WSOLA time-stretch, लंबाई वही रहती है */
+      function vResample(x, ratio){
+        const n = Math.max(1, Math.floor(x.length / ratio));
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++){
+          const p = i * ratio, i0 = Math.floor(p), f = p - i0;
+          const a = i0 < x.length ? x[i0] : 0;
+          const b = i0 + 1 < x.length ? x[i0 + 1] : 0;
+          out[i] = a + (b - a) * f;
+        }
+        return out;
+      }
+      function vWsola(x, factor){
+        // 50% ओवरलैप (W=2048, hop=1024) + मोटी-फिर-बारीक खोज — आवाज़ में कट-कट नहीं आती
+        const W = 2048, Hs = 1024, S = 256;
+        const outLen = Math.max(1, Math.round(x.length * factor));
+        const out = new Float32Array(outLen + W + 1);
+        const win = new Float32Array(W);
+        for (let i = 0; i < W; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W);
+        let t = 0, outPos = 0, prev = null;
+        while (outPos < outLen){
+          let p = Math.round(t);
+          if (prev){
+            let bestScore = -Infinity, bestP = p;
+            for (let d = -S; d <= S; d += 8){           // मोटी खोज
+              const q = p + d;
+              if (q < 0 || q + Hs >= x.length) continue;
+              let sc = 0;
+              for (let i = 0; i < Hs; i += 4) sc += x[q + i] * prev[i];
+              if (sc > bestScore){ bestScore = sc; bestP = q; }
+            }
+            const c = bestP;
+            bestScore = -Infinity;
+            for (let d = -8; d <= 8; d++){              // बारीक खोज (नज़दीकी मिलान)
+              const q = c + d;
+              if (q < 0 || q + Hs >= x.length) continue;
+              let sc = 0;
+              for (let i = 0; i < Hs; i += 4) sc += x[q + i] * prev[i];
+              if (sc > bestScore){ bestScore = sc; bestP = q; }
+            }
+            p = bestP;
+          }
+          if (p < 0) p = 0;
+          if (p >= x.length) break;
+          for (let i = 0; i < W; i++){
+            const idx = p + i;
+            if (idx < x.length) out[outPos + i] += x[idx] * win[i];
+          }
+          const tail = new Float32Array(Hs);
+          for (let i = 0; i < Hs; i++){ const idx = p + Hs + i; tail[i] = idx < x.length ? x[idx] : 0; }
+          prev = tail;
+          t += Hs / factor;      // नाममात्र स्थिति से आगे बढ़ो (खिसकाव जमा न हो, वरना आखिर में आवाज़ कट जाती है)
+          outPos += Hs;
+        }
+        return out.subarray(0, outLen);   // 50% ओवरलैप में हन खिड़कियों का जोड़ 1 होता है
+      }
+      function vPitch(x, semis){
+        const r = Math.pow(2, semis / 12);
+        const short = vResample(x, r);
+        const back = vWsola(short, r);
+        const out = new Float32Array(x.length);
+        out.set(back.subarray(0, Math.min(back.length, x.length)));
+        return out;
+      }
+      function vRobot(x, sr, depth){
+        const d = depth == null ? 1 : Math.max(0, Math.min(1, depth));
+        const out = new Float32Array(x.length);
+        const w = 2 * Math.PI * 45 / sr;
+        for (let i = 0; i < x.length; i++){
+          const ring = 0.6 + 0.4 * Math.sin(w * i);
+          out[i] = x[i] * ((1 - d) + d * ring);
+        }
+        return out;
+      }
+      function vEcho(x, sr, amt){
+        const a = amt == null ? 1 : Math.max(0, Math.min(1, amt));
+        const d = Math.round(0.18 * sr);
+        const g1 = 0.5 * a, g2 = 0.25 * a;
+        const out = new Float32Array(x.length + 2 * d);
+        for (let i = 0; i < out.length; i++){
+          let v = i < x.length ? x[i] : 0;
+          if (i >= d) v += g1 * out[i - d];
+          if (i >= 2 * d) v += g2 * out[i - 2 * d];
+          out[i] = v;
+        }
+        return out;
+      }
+      function voiceChangeBuffer(buf, kind, amount){
+        ensureAudioContext();
+        const sr = buf.sampleRate, nc = buf.numberOfChannels, k = VOICE_KINDS[kind] || {};
+        let a = Number(amount);
+        if (!isFinite(a)) a = k.def != null ? k.def : 0;
+        let semis = 0, robotDepth = 0, echoAmt = 0;
+        if (kind === 'deep') semis = -a;                 // कितनी गहरी (सेमीटोन)
+        else if (kind === 'female') semis = a;           // कितनी पतली (सेमीटोन)
+        else if (kind === 'child') semis = 10 - 0.5 * a; // उम्र (साल): 4 → 8, 8 → 6, 12 → 4
+        else if (kind === 'robot') robotDepth = a / 100;
+        else if (kind === 'echo') echoAmt = a / 100;
+        const chans = [];
+        let outLen = buf.length;
+        for (let c = 0; c < nc; c++){
+          const src = buf.getChannelData(c).slice();
+          let y;
+          if (semis) y = vPitch(src, semis);
+          else if (kind === 'robot') y = vRobot(src, sr, robotDepth);
+          else if (kind === 'echo') y = vEcho(src, sr, echoAmt);
+          else y = src;
+          chans.push(y);
+          outLen = y.length;
+        }
+        const out = audioCtx.createBuffer(nc, outLen, sr);
+        chans.forEach((y, c) => out.copyToChannel(y.subarray(0, outLen), c));
+        return out;
+      }
+      function voicePickTrack(id){
+        const t = tracks.find(x => x.id === id);
+        if (!t) return;
+        voiceSrcBuffer = t.buffer;
+        voiceSrcName = t.name;
+        voiceSrcStart = t.startTime || 0;
+        voiceSrcMode = 'track';
+        if (selectedTrackId !== t.id){ selectedTrackId = t.id; renderTracks(); }
+        const who = document.getElementById('voiceWho');
+        if (who) who.textContent = 'आवाज़: ' + voiceSrcName + ' — नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।';
+      }
+      function openVoiceSheet(){
+        if (voiceSrcMode !== 'cleaner' || !voiceSrcBuffer){
+          let track = tracks.find(t => t.id === selectedTrackId);
+          if (!track && tracks.length) track = tracks[tracks.length - 1];
+          if (!track){ showToast('पहले टाइमलाइन पर एक ट्रैक जोड़ें'); return; }
+          voicePickTrack(track.id);
+        }
+        const who = document.getElementById('voiceWho');
+        if (who) who.textContent = 'आवाज़: ' + voiceSrcName + ' — नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।';
+        const el = document.getElementById('voiceSheet');
+        if (el) el.classList.add('show');
+      }
+      function openVoiceSheetForTrack(){
+        voiceSrcMode = 'track';
+        voiceSrcBuffer = null;
+        openVoiceSheet();
+      }
+      function closeVoiceSheet(){
+        const el = document.getElementById('voiceSheet');
+        if (el) el.classList.remove('show');
+      }
+      function finishVoiceTrack(out, mode, name0, start0, label){
+        const base = String(name0 || 'आवाज़').replace(/\.[A-Za-z0-9]+$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+        const name = base + ' (' + label + ').wav';
+        if (mode === 'cleaner' && typeof window.addBufferAsTrack === 'function'){
+          window.addBufferAsTrack(name, out);
+          if (typeof window.showMixer === 'function') window.showMixer();
+        } else {
+          pushUndo();
+          const t = makeTrack({ name: name, buffer: out, file: audioBufferToWav(out),
+            startTime: start0, trimStart: 0, trimEnd: out.duration });
+          tracks.push(t);
+          selectedTrackId = t.id;
+          renderTracks();
+          buildRuler();
+          showToast('नया ट्रैक जुड़ गया — ' + label);
+        }
+      }
+      /* एक साथ कई तरह की आवाज़ें — जैसे 2 महिला + 2 बच्चे + 1 रोबोट */
+      function sliceBuffer(buf, t0, t1){
+        const sr = buf.sampleRate, nc = buf.numberOfChannels;
+        const s0 = Math.max(0, Math.min(buf.length, Math.round(t0 * sr)));
+        const s1 = Math.max(s0, Math.min(buf.length, Math.round(t1 * sr)));
+        const out = audioCtx.createBuffer(nc, Math.max(1, s1 - s0), sr);
+        for (let c = 0; c < nc; c++){
+          out.getChannelData(c).set(buf.getChannelData(c).subarray(s0, s1));
+        }
+        return out;
+      }
+      /* पूरे गाने पर vA..vB हिस्से का बदला हुआ टुकड़ा किनारों पर 60 ms क्रॉसफ़ेड से जोड़ो (झटका न लगे) */
+      function rangeApplyWithFade(orig, midOut, vA, vB){
+        const sr = orig.sampleRate;
+        const start = Math.round(vA * sr);
+        const xf = Math.max(1, Math.round(sr * 0.06));
+        const outLen = Math.max(orig.length, start + midOut.length);
+        const out = audioCtx.createBuffer(2, outLen, sr);
+        const L = out.getChannelData(0), R = out.getChannelData(1);
+        const oL = orig.getChannelData(0), oR = orig.numberOfChannels > 1 ? orig.getChannelData(1) : oL;
+        const mL = midOut.getChannelData(0), mR = midOut.numberOfChannels > 1 ? midOut.getChannelData(1) : mL;
+        for (let i = 0; i < orig.length; i++){ L[i] = oL[i]; R[i] = oR[i]; }
+        for (let i = 0; i < midOut.length; i++){
+          const k = start + i;
+          if (k >= outLen) break;
+          let w = 1;
+          if (i < xf) w = 0.5 - 0.5 * Math.cos(Math.PI * i / xf);
+          else if (i > midOut.length - 1 - xf) w = 0.5 - 0.5 * Math.cos(Math.PI * (midOut.length - 1 - i) / xf);
+          L[k] = L[k] * (1 - w) + mL[i] * w;
+          R[k] = R[k] * (1 - w) + mR[i] * w;
+        }
+        return out;
+      }
+      function voiceMixBuffer(buf, plan){
+        const outs = plan.map(p => {
+          const b = voiceChangeBuffer(buf, p.kind, p.amt);
+          return p.n > 1 ? voiceChoirBuffer(b, p.n) : b;
+        });
+        let maxLen = 0;
+        outs.forEach(b => { if (b.length > maxLen) maxLen = b.length; });
+        const out = audioCtx.createBuffer(2, maxLen, buf.sampleRate);
+        const L = out.getChannelData(0), R = out.getChannelData(1);
+        for (const b of outs){
+          const bl = b.getChannelData(0);
+          const br = b.numberOfChannels > 1 ? b.getChannelData(1) : bl;
+          for (let i = 0; i < b.length; i++){ L[i] += bl[i]; R[i] += br[i]; }
+        }
+        let pk = 0;
+        for (let i = 0; i < maxLen; i += 5){
+          const a = Math.abs(L[i]), c = Math.abs(R[i]);
+          if (a > pk) pk = a;
+          if (c > pk) pk = c;
+        }
+        if (pk > 0.95){
+          const k = 0.95 / pk;
+          for (let i = 0; i < maxLen; i++){ L[i] *= k; R[i] *= k; }
+        }
+        return out;
+      }
+      async function applyVoiceMix(){
+        if (!voiceSrcBuffer){ showToast('पहले आवाज़ चुनें'); return; }
+        const vr = voicePlanFromInputs();
+        if (vr.err){ showToast(vr.err); return; }
+        const plan = vr.plan;
+        const label = plan.map(voicePartLabel).join(' + ');
+        const buf = voiceSrcBuffer, mode = voiceSrcMode, name0 = voiceSrcName, start0 = voiceSrcStart;
+        // कहाँ से कहाँ तक (0 = पूरा गाना)
+        let vA = Number((document.getElementById('vFrom') || {}).value);
+        let vB = Number((document.getElementById('vTo') || {}).value);
+        const vDur = buf.duration;
+        if (!isFinite(vA) || vA < 0) vA = 0;
+        if (!isFinite(vB) || vB <= 0) vB = vDur;
+        vA = Math.min(vA, vDur); vB = Math.min(vB, vDur);
+        const partial = (vB - vA >= 0.05) && (vA > 0.01 || vB < vDur - 0.01);
+        voiceSrcBuffer = null; voiceSrcMode = 'track';
+        closeVoiceSheet();
+        setLoading(true, 'बन रहा है — ' + label + '…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          let out;
+          if (partial){
+            const midOut = voiceMixBuffer(sliceBuffer(buf, vA, vB), plan);
+            out = rangeApplyWithFade(buf, midOut, vA, vB);
+          } else {
+            out = voiceMixBuffer(buf, plan);
+          }
+          finishVoiceTrack(out, mode, name0, start0,
+            label + (partial ? ' · ' + vA.toFixed(1) + '–' + vB.toFixed(1) + 's' : ''));
+          Object.keys(VOICE_KINDS).forEach(k => {
+            const inp = document.getElementById('vn_' + k);
+            if (inp) inp.value = 0;          // अगली बार के लिए संख्याएँ साफ़
+          });
+          ['vFrom', 'vTo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+        } catch (err){
+          console.error(err);
+          showToast('आवाज़ बदलने में दिक्कत: ' + (err && err.message ? err.message : err));
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      /* कई लोगों की आवाज़ जैसा — एक ही आवाज़ की परतें, थोड़ी देर व हल्के कंपन के साथ */
+      function voiceChoirBuffer(buf, n){
+        ensureAudioContext();
+        const sr = buf.sampleRate, nc = buf.numberOfChannels, len = buf.length;
+        const tail = Math.round(0.08 * sr);
+        const outLen = len + tail;
+        const out = audioCtx.createBuffer(2, outLen, sr);
+        const L = out.getChannelData(0), R = out.getChannelData(1);
+        const srcL = buf.getChannelData(0);
+        const srcR = nc > 1 ? buf.getChannelData(1) : srcL;   // बायाँ-दायाँ अलग रहते हैं (उलटे फ़ेज़ पर आवाज़ नहीं मरती)
+        const g = 0.8 / Math.sqrt(n);
+        for (let i = 0; i < n; i++){
+          const d0 = i === 0 ? 0 : Math.round((7 + i * 8) * sr / 1000);
+          const vibRate = 0.45 + (i % 3) * 0.27;
+          const vibDepth = i === 0 ? 0 : (0.0012 + (i % 4) * 0.0007) * sr;
+          const pan = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+          const gl = Math.cos((pan + 1) * Math.PI / 4) * g;
+          const gr = Math.sin((pan + 1) * Math.PI / 4) * g;
+          const vol = i === 0 ? 1 : 0.88;
+          for (let k = 0; k < outLen; k++){
+            let pp = k - d0;
+            if (pp < 0 || pp >= len - 1) continue;
+            if (vibDepth) pp += vibDepth * Math.sin(2 * Math.PI * vibRate * k / sr);
+            if (pp < 0 || pp >= len - 1) continue;
+            const i0 = pp | 0, f = pp - i0;
+            const aL = srcL[i0], bL = srcL[i0 + 1];
+            const aR = srcR[i0], bR = srcR[i0 + 1];
+            L[k] += (aL + (bL - aL) * f) * vol * gl;
+            R[k] += (aR + (bR - aR) * f) * vol * gr;
+          }
+        }
+        return out;
+      }
+
+
+      /* ===== ▶ सुनकर देखें (12 सेकंड) ===== */
+      let previewSrc = null;
+      function stopPreview(){
+        if (previewSrc){ try { previewSrc.stop(); } catch (e) {} previewSrc = null; }
+      }
+      function playPreview(buf){
+        stopPreview();
+        ensureAudioContext();
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start();
+        previewSrc = src;
+        src.onended = () => { if (previewSrc === src) previewSrc = null; };
+      }
+      function previewFromSec(){
+        const p0 = (typeof pausedAt === 'number' ? pausedAt : 0) || 0;
+        return Math.max(0, p0);
+      }
+      function voicePlanFromInputs(){
+        const plan = [];
+        for (const kind of Object.keys(VOICE_KINDS)){
+          const inp = document.getElementById('vn_' + kind);
+          const n = inp ? Math.round(Number(inp.value)) : 0;
+          if (!isFinite(n) || n < 0 || n > 12) return { err: 'हर संख्या 0 से 12 के बीच लिखें' };
+          if (n > 0){
+            const sl = document.getElementById('vs_' + kind);
+            plan.push({ kind: kind, n: n, amt: sl ? Number(sl.value) : null });
+          }
+        }
+        if (!plan.length) return { err: 'कम से कम एक जगह संख्या लिखें (जैसे महिला 2)' };
+        return { plan: plan };
+      }
+      function previewVoiceMix(){
+        if (!voiceSrcBuffer) return showToast('पहले आवाज़ चुनें');
+        const vr = voicePlanFromInputs();
+        if (vr.err) return showToast(vr.err);
+        setLoading(true, 'सुनने के लिए बन रहा है…');
+        setTimeout(() => {
+          try {
+            const dur = voiceSrcBuffer.duration;
+            const from = Math.min(previewFromSec(), Math.max(0, dur - 1));
+            const seg = sliceBuffer(voiceSrcBuffer, from, Math.min(dur, from + 12));
+            playPreview(voiceMixBuffer(seg, vr.plan));
+          } catch (e) { console.error(e); showToast('सुनने के लिए नहीं बन सका'); }
+          setLoading(false);
+        }, 30);
+      }
+      function previewTune(){
+        if (!tuneSrc) return;
+        const strength = Math.max(0, Math.min(1, (Number(document.getElementById('tuneSlider').value) || 0) / 100));
+        if (strength <= 0) return showToast('सुधार की मात्रा बढ़ाएँ');
+        setLoading(true, 'सुनने के लिए बन रहा है…');
+        setTimeout(() => {
+          try {
+            const dur = tuneSrc.duration;
+            const from = Math.min(previewFromSec(), Math.max(0, dur - 1));
+            const seg = sliceBuffer(tuneSrc, from, Math.min(dur, from + 12));
+            playPreview(autoTuneBuffer(seg, strength));
+          } catch (e) { console.error(e); showToast('सुनने के लिए नहीं बन सका'); }
+          setLoading(false);
+        }, 30);
+      }
+      /* ===== 🎵 सुर सुधार — हल्का ऑटो-ट्यून ===== */
+      let tuneSrc = null, tuneName = '', tuneStart = 0;
+      function openTuneSheet(){
+        const t = tracks.find(x => x.id === selectedTrackId) || tracks[tracks.length - 1];
+        if (!t){ showToast('पहले टाइमलाइन पर एक ट्रैक जोड़ें'); return; }
+        tuneSrc = t.buffer; tuneName = t.name; tuneStart = t.startTime || 0;
+        const who = document.getElementById('tuneWho');
+        if (who) who.textContent = 'आवाज़: ' + tuneName + ' — नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।';
+        const el = document.getElementById('tuneSheet');
+        if (el) el.classList.add('show');
+      }
+      function closeTuneSheet(){
+        const el = document.getElementById('tuneSheet');
+        if (el) el.classList.remove('show');
+      }
+      /* हर फ्रेम का सुर पकड़ो (autocorrelation), पास के सुर तक की दूरी निकालो,
+         फिर छोटे-छोटे दानों (grains) को उसी अनुपात में खींचकर सुर सीधा करो */
+      function autoTuneBuffer(buf, strength){
+        ensureAudioContext();
+        const sr = buf.sampleRate, nc = buf.numberOfChannels, n = buf.length;
+        const st = Math.max(0, Math.min(1, strength));
+        const mono = new Float32Array(n);
+        for (let c = 0; c < nc; c++){
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < n; i++) mono[i] += d[i];
+        }
+        for (let i = 0; i < n; i++) mono[i] /= nc;
+
+        /* 1) हर फ्रेम का सुर पकड़ो (autocorrelation, दशमलव लैग के साथ) */
+        const AN = 2048, AH = 2048;
+        const frames = Math.max(1, Math.ceil(n / AH));
+        const devs = new Float32Array(frames);     // सेमीटोन में बेसुरापन (−0.5..+0.5)
+        const ok = new Uint8Array(frames);
+        const dec = 4, sr2 = sr / dec, DL = Math.floor(AN / dec);
+        const tmp = new Float32Array(DL);
+        const lagMin = Math.max(2, Math.floor(sr2 / 800));
+        const lagMax = Math.min(DL - 8, Math.floor(sr2 / 70));
+        const rc = new Float32Array(lagMax + 2);
+        for (let f = 0; f < frames; f++){
+          const start = f * AH;
+          if (start + AN > n) break;
+          for (let i = 0; i < DL; i++) tmp[i] = mono[start + i * dec];
+          let e = 0;
+          for (let i = 0; i < DL; i++) e += tmp[i] * tmp[i];
+          if (e < 1e-4) continue;
+          let bestLag = 0, bestR = 0;
+          rc.fill(0);
+          for (let lag = lagMin; lag <= lagMax; lag++){
+            let s1 = 0, s2 = 0, s3 = 0;
+            for (let i = 0; i < DL - lag; i++){
+              const a = tmp[i], b = tmp[i + lag];
+              s1 += a * b; s2 += a * a; s3 += b * b;
+            }
+            const r = s1 / (Math.sqrt(s2 * s3) + 1e-9);
+            rc[lag] = r;
+            if (r > bestR){ bestR = r; bestLag = lag; }
+          }
+          if (bestR < 0.55 || !bestLag) continue;
+          // सबसे छोटा मज़बूत लैग (दुगुना/चौगुना लैग = आधा सुर, वह नहीं चाहिए)
+          for (let lag = lagMin + 1; lag < lagMax; lag++){
+            if (rc[lag] >= bestR * 0.9 && rc[lag] >= rc[lag - 1] && rc[lag] >= rc[lag + 1]){ bestLag = lag; break; }
+          }
+          let lagF = bestLag;
+          if (bestLag > lagMin && bestLag < lagMax){
+            const y0 = rc[bestLag - 1], y1 = rc[bestLag], y2 = rc[bestLag + 1];
+            const den = y0 - 2 * y1 + y2;
+            if (den !== 0){
+              let d = 0.5 * (y0 - y2) / den;
+              if (d > 0.5) d = 0.5; else if (d < -0.5) d = -0.5;
+              lagF = bestLag + d;
+            }
+          }
+          const f0 = sr2 / lagF;
+          const midi = 69 + 12 * Math.log2(f0 / 440);
+          devs[f] = midi - Math.round(midi);
+          ok[f] = 1;
+        }
+
+        /* 1b) बेसुरापन को समय पर चिकना करो, ताकि हिस्सों के बीच सुर एकदम न बदले */
+        const sdev = new Float32Array(frames);
+        for (let f = 0; f < frames; f++){
+          let sum = 0, wt = 0;
+          for (let k = -6; k <= 6; k++){
+            const j = f + k;
+            if (j < 0 || j >= frames || !ok[j]) continue;
+            const w = 1 - Math.abs(k) / 7;
+            sum += devs[j] * w; wt += w;
+          }
+          sdev[f] = wt ? sum / wt : 0;
+        }
+
+        /* 2) हर हिस्से (0.5 सेकंड) का सुर सीधा करो, किनारों पर 120 ms क्रॉसफ़ेड */
+        const SEG = Math.max(4096, Math.round(sr * 0.5));
+        const XF = Math.round(sr * 0.12);
+        const out = audioCtx.createBuffer(nc, n, sr);
+        for (let c = 0; c < nc; c++){
+          const src = buf.getChannelData(c);
+          const dst = out.getChannelData(c);
+          for (let s0 = 0; s0 < n; s0 += SEG){
+            const s1 = Math.min(n, s0 + SEG + XF);
+            // इस हिस्से के सुर-वाले फ्रेम का औसत बेसुरापन
+            const fA = Math.floor(s0 / AH), fB = Math.min(frames - 1, Math.floor((s1 - 1) / AH));
+            let sum = 0, cnt = 0;
+            for (let f = fA; f <= fB; f++){ sum += sdev[f]; cnt++; }
+            const dev = cnt ? sum / cnt : 0;
+            const semis = -dev * st;
+            let y;
+            // बहुत हल्का बेसुरापन (2 सेंट से कम) छोड़ दो — बेवजह का असर न लगे
+            if (Math.abs(semis) > 0.02 && s1 - s0 > 64) y = vPitch(src.subarray(s0, s1).slice(), semis);
+            else y = src.subarray(s0, s1).slice();
+            // किनारों पर उठना-उतरना (क्रॉसफ़ेड)
+            const fadeIn = s0 > 0 ? Math.min(XF, y.length) : 0;
+            for (let i = 0; i < fadeIn; i++) y[i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / fadeIn);
+            const fadeOut = s1 < n ? Math.min(XF, y.length) : 0;
+            for (let i = 0; i < fadeOut; i++){
+              const k = y.length - 1 - i;
+              y[k] *= 0.5 - 0.5 * Math.cos(Math.PI * i / fadeOut);
+            }
+            for (let i = 0; i < y.length && s0 + i < n; i++) dst[s0 + i] += y[i];
+          }
+        }
+        return out;
+      }
+      async function applyTune(){
+        if (!tuneSrc) return;
+        const strength = Math.max(0, Math.min(1, (Number(document.getElementById('tuneSlider').value) || 0) / 100));
+        if (strength <= 0){ showToast('सुधार की मात्रा बढ़ाएँ'); return; }
+        const buf = tuneSrc, name0 = tuneName, start0 = tuneStart;
+        tuneSrc = null;
+        closeTuneSheet();
+        setLoading(true, 'सुर सुधार हो रहा है…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          const out = autoTuneBuffer(buf, strength);
+          pushUndo();
+          const base = String(name0 || 'आवाज़').replace(/\.[A-Za-z0-9]+$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+          const t = makeTrack({ name: base + ' (सुर सुधार ' + Math.round(strength * 100) + '%).wav',
+            buffer: out, file: audioBufferToWav(out), startTime: start0,
+            trimStart: 0, trimEnd: out.duration });
+          tracks.push(t);
+          selectedTrackId = t.id;
+          renderTracks();
+          buildRuler();
+          showToast('नया ट्रैक जुड़ गया — सुर सुधार');
+        } catch (err){
+          console.error(err);
+          showToast('सुधार नहीं हो सका: ' + (err && err.message ? err.message : err));
+        } finally {
+          setLoading(false);
+        }
+      }
+
+
+      /* ===== 🥁 क्लिक (मेट्रोनोम) ===== */
+      let clickOn = false, clickBpm = 90, clickTimer = null;
+      try {
+        clickOn = localStorage.getItem('clickOn') === '1';
+        clickBpm = parseInt(localStorage.getItem('clickBpm') || '90', 10) || 90;
+      } catch (e) {}
+      function openClickSheet(){
+        const c = document.getElementById('clickChk'), sl = document.getElementById('clickBpmSlider'), v = document.getElementById('clickBpmVal');
+        if (c) c.checked = clickOn;
+        if (sl) sl.value = clickBpm;
+        if (v) v.textContent = clickBpm;
+        document.getElementById('clickSheet').classList.add('show');
+      }
+      function closeClickSheet(){ document.getElementById('clickSheet').classList.remove('show'); }
+      function setClickOn(v){
+        clickOn = !!v;
+        try { localStorage.setItem('clickOn', clickOn ? '1' : '0'); } catch (e) {}
+        if (clickOn && isPlaying) startClickLoop(pausedAt); else stopClick();
+      }
+      function setClickBpm(v){
+        clickBpm = Math.max(60, Math.min(180, Math.round(Number(v) || 90)));
+        const el = document.getElementById('clickBpmVal');
+        if (el) el.textContent = clickBpm;
+        try { localStorage.setItem('clickBpm', String(clickBpm)); } catch (e) {}
+        if (clickOn && isPlaying) startClickLoop(pausedAt);
+      }
+      function stopClick(){ if (clickTimer){ clearInterval(clickTimer); clickTimer = null; } }
+      function clickSound(when, accent){
+        try {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.frequency.value = accent ? 1500 : 950;
+          g.gain.setValueAtTime(0.0001, when);
+          g.gain.exponentialRampToValueAtTime(accent ? 0.3 : 0.16, when + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(when); o.stop(when + 0.08);
+        } catch (e) {}
+      }
+      function startClickLoop(offsetSec){
+        stopClick();
+        if (!clickOn) return;
+        ensureAudioContext();
+        const interval = 60 / clickBpm;
+        let nextBeat = Math.ceil((offsetSec + 0.001) / interval) * interval;
+        const tick = () => {
+          if (!isPlaying || !clickOn) return;
+          const pos = (audioCtx.currentTime - playbackStartTime) * playbackRate;
+          let guard = 0;
+          while (nextBeat <= pos + 0.3 && guard++ < 8){
+            const when = playbackStartTime + nextBeat / playbackRate;
+            clickSound(Math.max(when, audioCtx.currentTime + 0.01), Math.round(nextBeat / interval) % 4 === 0);
+            nextBeat += interval;
+          }
+        };
+        clickTimer = setInterval(tick, 90);
+        tick();
+      }
+
+      /* ===== 🎧 रिकॉर्ड करते समय अपनी आवाज़ सुनना (लाइव मॉनिटरिंग) ===== */
+      let liveMonitorOn = false, liveMonNode = null;
+      try { liveMonitorOn = localStorage.getItem('liveMonitor') === '1'; } catch (e) {}
+      function setLiveMonitor(v){
+        liveMonitorOn = !!v;
+        try { localStorage.setItem('liveMonitor', liveMonitorOn ? '1' : '0'); } catch (e) {}
+      }
+
+      /* ===== 🎛 इस ट्रैक पर इफ़ेक्ट (बास / चमक / दबाव / गूँज) ===== */
+      let fxTrackId = null;
+      function openTrackFxSheet(){
+        const t = tracks.find(x => x.id === selectedTrackId) || tracks[tracks.length - 1];
+        if (!t){ showToast('पहले टाइमलाइन पर एक ट्रैक जोड़ें'); return; }
+        fxTrackId = t.id;
+        const who = document.getElementById('fxWho');
+        if (who) who.textContent = 'ट्रैक: ' + t.name;
+        document.getElementById('trackFxSheet').classList.add('show');
+      }
+      function closeTrackFxSheet(){ document.getElementById('trackFxSheet').classList.remove('show'); }
+      function makeTrackIR(ctx, amount){
+        const dur = 0.35 + amount * 1.8;
+        const len = Math.max(64, Math.floor(ctx.sampleRate * dur));
+        const b = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++){
+          const d = b.getChannelData(c);
+          for (let i = 0; i < len; i++){
+            const tt = i / len;
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - tt, 2.2) * (i < 40 ? i / 40 : 1);
+          }
+        }
+        return b;
+      }
+      async function applyTrackFx(){
+        const t = tracks.find(x => x.id === fxTrackId);
+        if (!t) return;
+        const bass = Number(document.getElementById('fxBass').value) || 0;
+        const treb = Number(document.getElementById('fxTreble').value) || 0;
+        const comp = Number(document.getElementById('fxComp').value) || 0;
+        const rev = Number(document.getElementById('fxReverb').value) || 0;
+        if (!bass && !treb && !comp && !rev){ showToast('कोई असर नहीं चुना — स्लाइडर खिसकाएँ'); return; }
+        closeTrackFxSheet();
+        setLoading(true, 'इफ़ेक्ट लग रहा है…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          const src = t.buffer, sr = src.sampleRate;
+          const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const extra = rev ? Math.round(sr * (0.35 + (rev / 100) * 1.8)) : 0;
+          const off = new OfflineCtx(2, src.length + extra, sr);
+          const inp = off.createGain();
+          let cur = inp;
+          if (bass){ const f = off.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 200; f.gain.value = bass; cur.connect(f); cur = f; }
+          if (treb){ const f = off.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 4000; f.gain.value = treb; cur.connect(f); cur = f; }
+          if (comp){
+            const cn = off.createDynamicsCompressor();
+            cn.threshold.value = -(8 + comp * 0.3);
+            cn.knee.value = 8; cn.ratio.value = 1 + comp / 20;
+            cn.attack.value = 0.005; cn.release.value = 0.15;
+            const mk = off.createGain(); mk.gain.value = 1 + comp / 120;
+            cur.connect(cn); cn.connect(mk); cur = mk;
+          }
+          if (rev){
+            const conv = off.createConvolver(); conv.buffer = makeTrackIR(off, rev / 100);
+            const dry = off.createGain(), wet = off.createGain(), sum = off.createGain();
+            dry.gain.value = 1; wet.gain.value = (rev / 100) * 0.9;
+            cur.connect(dry); dry.connect(sum);
+            cur.connect(conv); conv.connect(wet); wet.connect(sum);
+            cur = sum;
+          }
+          cur.connect(off.destination);
+          const sN = off.createBufferSource(); sN.buffer = src; sN.connect(inp); sN.start(0);
+          const out = await off.startRendering();
+          pushUndo();
+          t.buffer = out;
+          t.file = audioBufferToWav(out);
+          t.trimStart = 0; t.trimEnd = out.duration; t.duration = out.duration;
+          renderTracks();
+          buildRuler();
+          showToast('इफ़ेक्ट लग गया');
+        } catch (err){
+          console.error(err);
+          showToast('इफ़ेक्ट नहीं लग सका');
+        } finally {
+          setLoading(false);
+        }
+      }
+      /* ===== ⏩ गति (तेज़/धीमी, सुर वही) ===== */
+      let speedSrc = null, speedName = '', speedStart = 0;
+      function openSpeedSheet(){
+        const t = tracks.find(x => x.id === selectedTrackId) || tracks[tracks.length - 1];
+        if (!t){ showToast('पहले टाइमलाइन पर एक ट्रैक जोड़ें'); return; }
+        speedSrc = t.buffer; speedName = t.name; speedStart = t.startTime || 0;
+        const who = document.getElementById('speedWho');
+        if (who) who.textContent = 'आवाज़: ' + speedName + ' — नया ट्रैक जुड़ेगा, पुराना वैसा ही रहेगा।';
+        const el = document.getElementById('speedSheet');
+        if (el) el.classList.add('show');
+      }
+      function closeSpeedSheet(){
+        const el = document.getElementById('speedSheet');
+        if (el) el.classList.remove('show');
+      }
+      function stretchBuffer(buf, speed){
+        const sr = buf.sampleRate, nc = buf.numberOfChannels;
+        const len = Math.max(1, Math.round(buf.length / speed));
+        const out = audioCtx.createBuffer(nc, len, sr);
+        for (let c = 0; c < nc; c++){
+          const y = vWsola(buf.getChannelData(c).slice(), 1 / speed);
+          out.getChannelData(c).set(y.subarray(0, Math.min(y.length, len)));
+        }
+        return out;
+      }
+      /* orig के vA..vB हिस्से की जगह rep लगाओ (लंबाई अलग हो सकती है), किनारों पर 30ms क्रॉसफ़ेड */
+      function replaceRange(orig, rep, vA, vB){
+        const sr = orig.sampleRate;
+        const sA = Math.round(vA * sr), sB = Math.round(vB * sr);
+        const xf = Math.max(1, Math.min(Math.round(sr * 0.03), Math.floor(rep.length / 2), Math.floor(sA / 2), Math.floor(sB / 2)));
+        const outLen = sA + rep.length + (orig.length - sB);
+        const out = audioCtx.createBuffer(2, outLen, sr);
+        const L = out.getChannelData(0), R = out.getChannelData(1);
+        const oL = orig.getChannelData(0), oR = orig.numberOfChannels > 1 ? orig.getChannelData(1) : oL;
+        const rL = rep.getChannelData(0), rR = rep.numberOfChannels > 1 ? rep.getChannelData(1) : rL;
+        for (let i = 0; i < sA; i++){ L[i] = oL[i]; R[i] = oR[i]; }
+        for (let i = 0; i < rep.length; i++){ L[sA + i] = rL[i]; R[sA + i] = rR[i]; }
+        for (let i = 0; i < xf; i++){
+          const w = 0.5 - 0.5 * Math.cos(Math.PI * i / xf);
+          L[sA + i] = oL[sA + i] * (1 - w) + rL[i] * w;
+          R[sA + i] = oR[sA + i] * (1 - w) + rR[i] * w;
+          const k = sA + rep.length - xf + i, j = sB - xf + i;
+          L[k] = rL[rep.length - xf + i] * (1 - w) + oL[j] * w;
+          R[k] = rR[rep.length - xf + i] * (1 - w) + oR[j] * w;
+        }
+        for (let i = sB; i < orig.length; i++){
+          const k = sA + rep.length + (i - sB);
+          L[k] = oL[i]; R[k] = oR[i];
+        }
+        return out;
+      }
+      async function applySpeed(){
+        if (!speedSrc) return;
+        const speed = Math.max(0.5, Math.min(2, Number(document.getElementById('speedSlider').value) || 1));
+        if (Math.abs(speed - 1) < 0.01){ showToast('गति 1x है — स्लाइडर खिसकाएँ'); return; }
+        const buf = speedSrc, name0 = speedName, start0 = speedStart;
+        speedSrc = null;
+        closeSpeedSheet();
+        setLoading(true, 'गति बदली जा रही है…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          const dur = buf.duration;
+          let vA = Number(document.getElementById('spFrom').value) || 0;
+          let vB = Number(document.getElementById('spTo').value) || 0;
+          if (vA < 0) vA = 0;
+          if (vB <= 0 || vB > dur) vB = dur;
+          vA = Math.min(vA, dur);
+          const partial = (vB - vA >= 0.2) && (vA > 0.01 || vB < dur - 0.01);
+          let out;
+          if (partial){
+            out = replaceRange(buf, stretchBuffer(sliceBuffer(buf, vA, vB), speed), vA, vB);
+          } else {
+            out = stretchBuffer(buf, speed);
+          }
+          pushUndo();
+          const base = String(name0 || 'आवाज़').replace(/\.[A-Za-z0-9]+$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+          const t = makeTrack({ name: base + ' (गति ' + speed + 'x' + (partial ? ' · ' + vA.toFixed(1) + '–' + vB.toFixed(1) + 's' : '') + ').wav',
+            buffer: out, file: audioBufferToWav(out), startTime: start0, trimStart: 0, trimEnd: out.duration });
+          tracks.push(t);
+          selectedTrackId = t.id;
+          renderTracks();
+          buildRuler();
+          showToast('नया ट्रैक जुड़ गया — गति ' + speed + 'x');
+          document.getElementById('spFrom').value = 0;
+          document.getElementById('spTo').value = 0;
+        } catch (err){
+          console.error(err);
+          showToast('गति नहीं बदल सकी: ' + (err && err.message ? err.message : err));
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      /* ===== ✂️ हिस्सा कॉपी करके आगे लगाएँ ===== */
+      let copySrc = null, copyName = '';
+      function openCopySheet(){
+        const t = tracks.find(x => x.id === selectedTrackId) || tracks[tracks.length - 1];
+        if (!t){ showToast('पहले टाइमलाइन पर एक ट्रैक जोड़ें'); return; }
+        copySrc = t.buffer; copyName = t.name;
+        const who = document.getElementById('copyWho');
+        if (who) who.textContent = 'आवाज़: ' + copyName + ' (कुल ' + t.buffer.duration.toFixed(1) + ' सेकंड)';
+        const el = document.getElementById('copySheet');
+        if (el) el.classList.add('show');
+      }
+      function closeCopySheet(){
+        const el = document.getElementById('copySheet');
+        if (el) el.classList.remove('show');
+      }
+      async function applySectionCopy(){
+        if (!copySrc) return;
+        const dur = copySrc.duration;
+        let a = Number(document.getElementById('cpFrom').value) || 0;
+        let b = Number(document.getElementById('cpTo').value) || 0;
+        let at = Number(document.getElementById('cpAt').value) || 0;
+        if (b <= 0) b = dur;
+        a = Math.max(0, Math.min(a, dur)); b = Math.max(0, Math.min(b, dur));
+        if (b - a < 0.05){ showToast('अंत शुरू से बाद होना चाहिए'); return; }
+        at = Math.max(0, at);
+        const buf = copySrc, name0 = copyName;
+        copySrc = null;
+        closeCopySheet();
+        setLoading(true, 'हिस्सा लग रहा है…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          const seg = sliceBuffer(buf, a, b);
+          pushUndo();
+          const base = String(name0 || 'आवाज़').replace(/\.[A-Za-z0-9]+$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+          const t = makeTrack({ name: base + ' (हिस्सा ' + a.toFixed(1) + '–' + b.toFixed(1) + 's).wav',
+            buffer: seg, file: audioBufferToWav(seg), startTime: at, trimStart: 0, trimEnd: seg.duration });
+          tracks.push(t);
+          selectedTrackId = t.id;
+          renderTracks();
+          buildRuler();
+          showToast('हिस्सा ' + at.toFixed(1) + ' सेकंड पर लग गया');
+        } catch (err){
+          console.error(err);
+          showToast('नहीं लग सका');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      /* ===== 🎛 सब ट्रैक पर एक साथ ===== */
+      function openAllSheet(){
+        const who = document.getElementById('allWho');
+        if (who) who.textContent = tracks.length ? (tracks.length + ' ट्रैक हैं — नीचे की बात सब पर लगेगी।') : 'अभी कोई ट्रैक नहीं';
+        const el = document.getElementById('allSheet');
+        if (el) el.classList.add('show');
+      }
+      function closeAllSheet(){
+        const el = document.getElementById('allSheet');
+        if (el) el.classList.remove('show');
+      }
+      function applyAllVolume(){
+        if (!tracks.length) return showToast('कोई ट्रैक नहीं');
+        const v = Math.max(0.2, Math.min(1.5, (Number(document.getElementById('allVolSlider').value) || 100) / 100));
+        pushUndo();
+        tracks.forEach(t => { t.volume = v; });
+        renderTracks();
+        updateLiveGains();
+        showToast('सारे ट्रैक की आवाज़ ' + Math.round(v * 100) + '% कर दी');
+        closeAllSheet();
+      }
+      async function applyTuneAll(){
+        if (!tracks.length) return showToast('कोई ट्रैक नहीं');
+        const strength = Math.max(0, Math.min(1, (Number(document.getElementById('allTuneSlider').value) || 0) / 100));
+        if (strength <= 0) return showToast('सुधार की मात्रा बढ़ाएँ');
+        closeAllSheet();
+        setLoading(true, 'सब पर सुर सुधार हो रहा है…');
+        await new Promise(r => setTimeout(r, 40));
+        try {
+          pushUndo();
+          for (const t of tracks){
+            const out = autoTuneBuffer(t.buffer, strength);
+            t.buffer = out;
+            t.file = audioBufferToWav(out);
+            t.trimStart = 0; t.trimEnd = out.duration; t.duration = out.duration;
+          }
+          renderTracks();
+          buildRuler();
+          showToast('सब पर सुर सुधार लग गया');
+        } catch (err){
+          console.error(err);
+          showToast('सुधार नहीं हो सका');
+        } finally {
+          setLoading(false);
+        }
+      }
+      window.openVoiceSheetFromCleaner = async function(){
+        if (!window.vcApi || typeof window.vcApi.render !== 'function'){ showToast('क्लीनर उपलब्ध नहीं'); return; }
+        setLoading(true, 'आवाज़ तैयार हो रही है…');
+        try {
+          const buf = await window.vcApi.render();
+          const nm = document.getElementById('studioName');
+          voiceSrcBuffer = buf;
+          voiceSrcName = ((nm && nm.textContent) || 'आवाज़').split(' · ')[0] || 'आवाज़';
+          voiceSrcMode = 'cleaner';
+          voiceSrcStart = 0;
+          openVoiceSheet();
+        } catch (err){
+          console.error(err);
+          showToast('तैयार नहीं हो सका');
+        } finally {
+          setLoading(false);
+        }
+      };
+
       function resampleBuffer(buf, targetRate) {
         if (buf.sampleRate === targetRate) return buf;
         const ratio = buf.sampleRate / targetRate;
@@ -3038,6 +4299,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             markers: marks
           });
           track.startTime = 0;
+          pushUndo();
           tracks.push(track);
           selectedTrackId = track.id;
           renderTracks();
@@ -3072,6 +4334,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         const lb = document.getElementById('micGainVal');
         if (sl) sl.value = micGain;
         if (lb) lb.textContent = Math.round(micGain * 100) + '%';
+        const msl = document.getElementById('monitorSlider');
+        const mlb = document.getElementById('monitorVal');
+        if (msl) msl.value = monitorGain;
+        if (mlb) mlb.textContent = Math.round(monitorGain * 100) + '%';
+        const rmg = document.getElementById('recMixGuide');
+        if (rmg) rmg.checked = recMixGuide;
+        const lmc = document.getElementById('liveMonChk');
+        if (lmc) lmc.checked = liveMonitorOn;
         if (el) el.classList.add('show');
       }
       function closeMicGainSheet() {
@@ -3088,6 +4358,29 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         const savedGain = parseFloat(localStorage.getItem('micGain'));
         if (!isNaN(savedGain)) micGain = Math.max(0.5, Math.min(3, savedGain));
       } catch (e) {}
+
+      /* ===== रिकॉर्डिंग में गाइड/बाकी ट्रैक मिलाना ===== */
+      let recMixGuide = false;
+      try { recMixGuide = localStorage.getItem('recMixGuide') === '1'; } catch (e) {}
+      function setRecMixGuide(v){
+        recMixGuide = !!v;
+        try { localStorage.setItem('recMixGuide', recMixGuide ? '1' : '0'); } catch (e) {}
+      }
+      async function renderMixWithRecording(recBuf, startPos){
+        const sr = recBuf.sampleRate;
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const off = new OfflineCtx(2, recBuf.length, sr);
+        tracks.forEach(track => {
+          const effVol = getEffectiveVolume(track);
+          if (effVol <= 0) return;
+          scheduleClip(off, track, off.destination, 0, startPos, effVol, true);
+        });
+        const src = off.createBufferSource();
+        src.buffer = recBuf;
+        src.connect(off.destination);
+        src.start(0);
+        return await off.startRendering();
+      }
 
       /* ===== स्क्रिप्ट प्रॉम्प्टर ===== */
       let scriptLines = [];
@@ -3391,6 +4684,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         const blob = audioBufferToWav(buf);
         const track = makeTrack({ name: name || 'साफ आवाज़.wav', buffer: buf, file: blob });
         track.startTime = 0;
+        pushUndo();
         tracks.push(track);
         selectedTrackId = track.id;
         renderTracks();
@@ -4827,6 +6121,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         }
         
         document.querySelectorAll('.js-to-mixer').forEach(b => b.addEventListener('click', sendToMixer));
+        const vcVoiceBtn = document.querySelector('#vcVoice');
+        if (vcVoiceBtn) vcVoiceBtn.addEventListener('click', () => {
+          if (typeof window.openVoiceSheetFromCleaner === 'function') window.openVoiceSheetFromCleaner();
+          else toast('आवाज़ बदलना उपलब्ध नहीं');
+        });
         
         /* साझा रिकॉर्ड पट्टी के लिए क्लीनर का रिकॉर्डर */
         window.vcRec = {
@@ -4852,11 +6151,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           send: sendToMixer,
           preset: togglePreset,
           render: renderCleanedBuffer,
+          encodeMp3: encodeMp3,
           openStudio: () => { $('#scr1').classList.remove('show'); $('#scr2').classList.add('show'); buildTabs(); buildPanel(); }
         };
         
       })();
       buildRuler(40);
+      tryRestoreAutosave();
     </script>
   </body>
 </html>
