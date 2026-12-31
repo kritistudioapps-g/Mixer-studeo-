@@ -22,7 +22,6 @@
           padding-top: env(safe-area-inset-top);
           padding-left: env(safe-area-inset-left);
           padding-right: env(safe-area-inset-right);
-          padding-bottom: env(safe-area-inset-bottom);
         }
       }
       body.standalone header { box-shadow: none; }
@@ -80,9 +79,9 @@
       footer .foot-item {
         flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         display: inline-flex; align-items: center; justify-content: center;
-        font-family: inherit; font-size: 0.7rem; line-height: 1.1; color: var(--text);
+        font-family: inherit; font-size: 0.66rem; line-height: 1.1; color: var(--text);
         background: #27272a; border: 1px solid var(--border); border-radius: 8px;
-        padding: 8px 7px; cursor: pointer; text-align: center;
+        padding: 8px 6px; cursor: pointer; text-align: center;
       }
       footer .foot-item:active { filter: brightness(1.25); }
       /* ड्रैग के दौरान साफ़ संकेत: ट्रिम या मूव */
@@ -220,7 +219,7 @@
           color:var(--txt);
           font-family:"Noto Sans Devanagari","Segoe UI",system-ui,-apple-system,sans-serif;
           font-size:15px; line-height:1.45;
-        }#vcScreen .app{max-width:820px;margin:0 auto;padding:14px 14px 26px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#vcScreen .screen{display:none;flex-direction:column;flex:1}#vcScreen .screen.show{display:flex}#vcScreen h1{font-size:26px;margin:0;letter-spacing:.2px}#vcScreen /* ---------- screen 1 ---------- */
+        }#vcScreen .app{max-width:820px;margin:0 auto;padding:14px 14px 26px;min-height:100%;display:flex;flex-direction:column}#vcScreen .screen{display:none;flex-direction:column;flex:1}#vcScreen .screen.show{display:flex}#vcScreen h1{font-size:26px;margin:0;letter-spacing:.2px}#vcScreen /* ---------- screen 1 ---------- */
         .rec-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px}#vcScreen canvas.live{width:100%;height:96px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);display:block}#vcScreen .timer{font-variant-numeric:tabular-nums;font-size:30px;letter-spacing:2px;color:var(--txt);font-weight:600}#vcScreen .mic{
           width:104px;height:104px;border-radius:50%;border:none;cursor:pointer;
           background:linear-gradient(180deg,#1d2a3d,#131a26);
@@ -279,6 +278,58 @@
       body.mode-cleaner footer,
       body.mode-cleaner .floating-controls { display: none !important; }
       /* क्लीनर में भी गाइड ट्रैक के कंट्रोल दिखें */
+      /* 🧪 प्री-टेस्ट स्क्रीन */
+      #preTestScreen {
+        display: none; flex-direction: column; flex: 1; min-height: 0;
+        gap: 8px; padding: 8px 10px 10px; background: var(--bg-dark);
+      }
+      body.mode-pretest #preTestScreen { display: flex; }
+      body.mode-pretest header,
+      body.mode-pretest .workspace,
+      body.mode-pretest footer,
+      body.mode-pretest .floating-controls,
+      body.mode-pretest #prompter { display: none !important; }
+      #preTestScreen .pt-head { display: flex; align-items: center; gap: 8px; }
+      #preTestScreen .pt-title { font-weight: 700; color: var(--accent); font-size: 0.95rem; flex: 1; }
+      #preTestScreen .pt-time { font-variant-numeric: tabular-nums; font-size: 0.95rem; color: var(--text-main); }
+      #preTestScreen .pt-x { background: #2c2c32; color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; }
+      #preTestScreen .pt-gname { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+      #preTestScreen .pt-wave { width: 100%; height: 62px; display: block; background: #14161c; border: 1px solid var(--border); border-radius: 8px; }
+      #preTestScreen .pt-ctrl { display: flex; gap: 6px; }
+      #preTestScreen .pt-ctrl button {
+        flex: 1; padding: 10px 3px; font-size: 0.82rem; border-radius: 10px;
+        background: #2c2c32; color: var(--text-main); border: 1px solid var(--border);
+        font-family: inherit; cursor: pointer;
+      }
+      #preTestScreen .pt-ctrl .pt-play { background: var(--accent); color: #111; font-weight: 700; font-size: 1.05rem; }
+      #preTestScreen .pt-script {
+        flex: 1; min-height: 80px; overflow-y: auto; background: #14161c;
+        border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px;
+      }
+      #preTestScreen .pt-line { display: flex; gap: 8px; padding: 8px 4px; border-radius: 8px; font-size: 1.05rem; line-height: 1.45; color: var(--text-main); }
+      #preTestScreen .pt-line .pt-t { flex: none; font-size: 0.68rem; color: #7f8899; font-variant-numeric: tabular-nums; padding-top: 3px; width: 34px; }
+      #preTestScreen .pt-line.cur { background: rgba(255, 159, 28, 0.18); outline: 1px solid rgba(255, 159, 28, 0.5); }
+      #preTestScreen .pt-text {
+        flex: 1; min-width: 0; outline: none; border-bottom: 1px dashed rgba(255,255,255,0.12);
+        padding: 3px 2px; caret-color: #ff9f1c; min-height: 28px;
+      }
+      #preTestScreen .pt-text:focus { border-bottom-color: rgba(255,159,28,0.8); background: rgba(255,255,255,0.04); border-radius: 4px; }
+      #preTestScreen .pt-text:empty::before { content: 'यहाँ लिखें…'; color: #6b7382; }
+      #preTestScreen .pt-edit { display: flex; flex-direction: column; gap: 6px; }
+      #preTestScreen .pt-colors { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      #preTestScreen .pt-clab { flex: 0 0 100%; font-size: 0.78rem; color: var(--text-muted); }
+      #preTestScreen .pt-col {
+        flex: 1 1 0; min-width: 58px; min-height: 44px; padding: 10px 6px;
+        border-radius: 10px; border: 2px solid var(--border); background: #1c1f26;
+        font-size: 0.95rem; font-weight: 700; font-family: inherit; cursor: pointer;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      #preTestScreen .pt-col.on { border-color: #ff9f1c; background: #3a2a10; font-weight: 700; }
+      #preTestScreen textarea {
+        width: 100%; min-height: 78px; max-height: 26vh; resize: vertical;
+        background: #14161c; color: var(--text-main); border: 1px solid var(--border);
+        border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 0.95rem; line-height: 1.4;
+      }
       body.mode-cleaner .master-controls { display: flex !important; }
       body.mode-cleaner #timeDisplay { display: block !important; }
       #vcScreen .app { min-height: 0; padding-bottom: 20px; }
@@ -325,13 +376,22 @@
         -webkit-tap-highlight-color: transparent;
         user-select: none;
       }
+      /* इनपुट बॉक्स में टैप करने पर कीबोर्ड आए — user-select: none इन पर लागू न हो */
+      input, textarea, select, [contenteditable] {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+      }
       body {
         background-color: var(--bg-dark);
         color: var(--text-main);
         display: flex;
         flex-direction: column;
-        height: 100vh;
-        height: 100dvh;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
         overflow: hidden;
       }
       /* हेडर और मास्टर कंट्रोल्स */
@@ -721,6 +781,18 @@
         font-size: 3rem;
         margin-bottom: 12px;
       }
+      .wv-banner {
+        display: none; flex-shrink: 0; text-align: center;
+        background: #3a2a10; color: #ffd7a0; border-bottom: 1px solid #7a5a20;
+        font-size: 0.78rem; line-height: 1.35; padding: 7px 10px;
+      }
+      .wv-banner.show { display: block; }
+      .wv-banner button {
+        margin: 5px auto 0; display: none;
+        background: #ff9f1c; color: #111; border: 0; border-radius: 8px;
+        padding: 6px 12px; font-size: 0.78rem; font-weight: 700; font-family: inherit;
+      }
+      .wv-banner button.show { display: block; }
       .empty-state h2 {
         font-size: 1.2rem;
         margin-bottom: 8px;
@@ -737,7 +809,7 @@
       footer {
         background: var(--bg-panel);
         border-top: 1px solid var(--border);
-        padding: 10px 12px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -801,6 +873,10 @@
     </style>
   </head>
   <body>
+    <div id="wvBanner" class="wv-banner">
+      ⚠️ यह ऐप के अंदर का ब्राउज़र है — यहाँ फ़ाइल चुनना, सेव करना और माइक अक्सर बंद रहते हैं। इसी फ़ाइल को Chrome में खोलें।
+      <button id="wvChromeBtn" onclick="openInChrome()">Chrome में खोलें</button>
+    </div>
     <!-- हेडर व मास्टर बटन -->
     <header>
       <div class="app-title-row">
@@ -822,6 +898,7 @@
         <button class="btn btn-accent" onclick="openFilePicker()">➕ ऑडियो जोड़ें</button>
         <button class="btn" id="btnAwake" onclick="toggleKeepAwake()">📌 स्क्रीन ऑन</button>
         <button class="btn" onclick="openScriptSheet()">📝 स्क्रिप्ट</button>
+        <button class="btn" id="btnPreTest" onclick="preTestToggle()">🧪 प्री-टेस्ट</button>
         <button class="btn" onclick="openMergeSheet()">🔗 गीत मर्ज</button>
         <button class="btn" onclick="openVoiceSheetForTrack()">🎭 आवाज़ बदलें</button>
         <button class="btn" onclick="openSpeedSheet()">⏩ गति</button>
@@ -837,9 +914,6 @@
     <div class="workspace">
       <!-- खाली स्थिति -->
       <div class="empty-state" id="emptyState">
-        <div class="empty-icon">🎧</div>
-        <h2>आपका ऑडियो स्टूडियो तैयार है</h2>
-        <p>फ़ाइलें जोड़ें या रिकॉर्ड करें, फिर सब एक साथ सेव करें।</p>
         <button class="btn btn-accent" onclick="openFilePicker()" style="padding: 12px 24px; font-size: 0.95rem;">
           ➕ ऑडियो फ़ाइलें चुनें
         </button>
@@ -910,6 +984,35 @@
         <button class="btn" onclick="closeMicGainSheet()" style="justify-content: center;">बंद करें</button>
       </div>
     </div>
+    <!-- 🧪 प्री-टेस्ट स्क्रीन -->
+    <section id="preTestScreen">
+      <div class="pt-head">
+        <span class="pt-title">🧪 प्री-टेस्ट</span>
+        <span class="pt-time"><span id="ptCur">0:00</span> / <span id="ptTot">0:00</span></span>
+        <button class="pt-x" onclick="closePreTestScreen()">✕ बंद</button>
+      </div>
+      <div class="pt-colors">
+        <span class="pt-clab">रंग चुनें → फिर शब्द पर टैप करें:</span>
+        <button class="pt-col" data-c="" style="color:#e8eaf0" onclick="ptPickColor('')">सफ़ेद</button>
+        <button class="pt-col" data-c="#7ee787" style="color:#7ee787" onclick="ptPickColor('#7ee787')">हरा</button>
+        <button class="pt-col" data-c="#ffd54a" style="color:#ffd54a" onclick="ptPickColor('#ffd54a')">पीला</button>
+        <button class="pt-col" data-c="#6fb8ff" style="color:#6fb8ff" onclick="ptPickColor('#6fb8ff')">नीला</button>
+        <button class="pt-col" data-c="#ff7b72" style="color:#ff7b72" onclick="ptPickColor('#ff7b72')">लाल</button>
+      </div>
+      <div>
+        <div class="pt-gname" id="ptGuideName">गाइड ट्रैक: —</div>
+        <canvas id="ptWave" class="pt-wave"></canvas>
+      </div>
+      <div class="pt-ctrl">
+        <button onclick="ptSeek(-5)">⏪ -5s</button>
+        <button onclick="ptSeek(-1)">◀ 1s</button>
+        <button id="ptPlayBtn" class="pt-play" onclick="ptPlayToggle()">▶</button>
+        <button onclick="ptSeek(1)">1s ▶</button>
+        <button onclick="ptSeek(5)">+5s ⏩</button>
+        <button onclick="ptRestart()">⏮</button>
+      </div>
+      <div class="pt-script" id="ptScriptView"></div>
+    </section>
     <!-- रिकॉर्डिंग प्रॉम्प्टर -->
     <div id="prompter">
       <div class="p-drag" id="promptDrag" title="ऊपर-नीचे खींचकर रखें"></div>
@@ -917,6 +1020,9 @@
       <div class="p-prog" id="promptProg"></div>
       <div class="p-bar">
         <span class="p-count" id="promptCount">0%</span>
+        <button class="mini-btn" onclick="skipTime(-5)" title="गाइड 5 सेकंड पीछे">⏪</button>
+        <button class="mini-btn" onclick="skipTime(5)" title="गाइड 5 सेकंड आगे">⏩</button>
+        <button class="mini-btn" onclick="openScriptSheet()" title="स्क्रिप्ट बदलें">✎</button>
         <button class="mini-btn" id="promptAutoBtn" onclick="togglePromptAuto()">⏱ ऑटो</button>
         <button class="mini-btn" onclick="promptRestart()" title="शुरू से">↺</button>
         <button class="mini-btn" onclick="stopPrompter()">✕</button>
@@ -967,7 +1073,7 @@
       <div class="sheet">
         <h3>🎭 आवाज़ बदलें (आपकी ही आवाज़ पर असर)</h3>
         <div class="mic-steps" id="voiceWho">—</div>
-        <div class="voice-sub">👥 पट्टी (स्लाइडर) से असर कम-ज़्यादा करें — कितनी गहरी, कितने साल का बच्चा, कितनी गूँज। और आगे लिखें कितने लोग (0 = नहीं, 12 तक)।</div>
+        <div class="voice-sub">👥 पट्टी (स्लाइडर) से असर कम-ज़्यादा करें — कितनी गहरी, कितनी पतली, कितनी गूँज। और आगे लिखें कितने लोग (0 = नहीं, 12 तक)।</div>
         <div class="voice-range">
           <span class="voice-sub">कहाँ लगाएँ (सेकंड में) — 0 रहने दें तो पूरा गाना</span>
           <div class="voice-range-row">
@@ -983,18 +1089,18 @@
             <input class="voice-n" id="vn_orig" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
           </div>
           <div class="voice-row">
-            <div class="voice-head"><span class="voice-name">गहरी (पुरुष जैसी)</span><span class="voice-val" id="vv_deep">4.5</span></div>
-            <input class="voice-sl" id="vs_deep" type="range" min="1" max="9" step="0.5" value="4.5" oninput="voiceValUpdate('deep')" aria-label="कितनी गहरी">
+            <div class="voice-head"><span class="voice-name">गहरी (पुरुष जैसी)</span><span class="voice-val" id="vv_deep">0%</span></div>
+            <input class="voice-sl" id="vs_deep" type="range" min="0" max="100" step="5" value="0" oninput="voiceValUpdate('deep')" aria-label="कितनी गहरी">
             <input class="voice-n" id="vn_deep" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
           </div>
           <div class="voice-row">
-            <div class="voice-head"><span class="voice-name">महिला जैसी</span><span class="voice-val" id="vv_female">3.5</span></div>
-            <input class="voice-sl" id="vs_female" type="range" min="1" max="8" step="0.5" value="3.5" oninput="voiceValUpdate('female')" aria-label="कितनी पतली">
+            <div class="voice-head"><span class="voice-name">महिला जैसी</span><span class="voice-val" id="vv_female">0%</span></div>
+            <input class="voice-sl" id="vs_female" type="range" min="0" max="100" step="5" value="0" oninput="voiceValUpdate('female')" aria-label="कितनी पतली">
             <input class="voice-n" id="vn_female" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
           </div>
           <div class="voice-row">
-            <div class="voice-head"><span class="voice-name">बच्चे जैसी</span><span class="voice-val" id="vv_child">8 साल</span></div>
-            <input class="voice-sl" id="vs_child" type="range" min="3" max="12" step="1" value="8" oninput="voiceValUpdate('child')" aria-label="कितने साल का">
+            <div class="voice-head"><span class="voice-name">बच्चे जैसी</span><span class="voice-val" id="vv_child">0%</span></div>
+            <input class="voice-sl" id="vs_child" type="range" min="0" max="100" step="5" value="0" oninput="voiceValUpdate('child')" aria-label="कितने साल का">
             <input class="voice-n" id="vn_child" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="कितने लोग">
           </div>
           <div class="voice-row">
@@ -1190,7 +1296,7 @@
               <button id="btnMp3" class="primary">↓ MP3</button>
             </div>
           </div>
-          <p class="vc-ver">v3.6 · 28-12-2026</p>
+          <p class="vc-ver">v5.8 · 31-12-2026</p>
         </section>
       </div>
       <div id="vcToast" class="toast"></div>
@@ -1723,6 +1829,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         if (typeof stopClick === 'function') stopClick();
         if (rafId) cancelAnimationFrame(rafId);
         updatePlayButtonUI();
+        if (preTestOn && typeof ptSync === 'function') ptSync();
       }
       function resetPlayback() {
         pauseAll();
@@ -2849,6 +2956,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           recStartPos = Math.max(0, currentPos());
           mediaRecorder.start();
           recStartAt = Date.now();
+          if (preTestOn){ preTestOn = false; preTestBtnLabel(); }
           startPrompter();
           updateRecBar();
           const btn = document.getElementById('btnRecord');
@@ -3334,9 +3442,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       /* ================= 🎭 आवाज़ बदलें (वॉइस वेरिएशन) ================= */
       const VOICE_KINDS = {
         orig:   { label: 'अपनी आवाज़' },
-        deep:   { label: 'गहरी',  min: 1,  max: 9,   step: 0.5, def: 4.5, unit: '' },
-        female: { label: 'महिला', min: 1,  max: 8,   step: 0.5, def: 3.5, unit: '' },
-        child:  { label: 'बच्चा', min: 3,  max: 12,  step: 1,   def: 8,   unit: ' साल' },
+        deep:   { label: 'गहरी',  min: 0,  max: 100, step: 5,   def: 0,   unit: '%' },
+        female: { label: 'महिला', min: 0,  max: 100, step: 5,   def: 0,   unit: '%' },
+        child:  { label: 'बच्चा', min: 0,  max: 100, step: 5,   def: 0,   unit: '%' },
         robot:  { label: 'रोबोट', min: 0,  max: 100, step: 5,   def: 80,  unit: '%' },
         echo:   { label: 'गूँज',  min: 0,  max: 100, step: 5,   def: 70,  unit: '%' }
       };
@@ -3348,9 +3456,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       function voicePartLabel(p){
         const k = VOICE_KINDS[p.kind] || {};
         if (p.kind === 'orig' || p.amt == null) return k.label + ' × ' + p.n;
-        if (p.kind === 'child') return 'बच्चा ' + p.amt + ' साल × ' + p.n;
-        if (p.kind === 'robot' || p.kind === 'echo') return k.label + ' ' + p.amt + '% × ' + p.n;
-        return k.label + ' ' + p.amt + ' × ' + p.n;
+        if (p.kind === 'child') return 'बच्चा ' + p.amt + '% × ' + p.n;
+        return k.label + ' ' + p.amt + '% × ' + p.n;
       }
       let voiceSrcBuffer = null, voiceSrcName = '', voiceSrcMode = 'track', voiceSrcStart = 0;
 
@@ -3418,6 +3525,21 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         out.set(back.subarray(0, Math.min(back.length, x.length)));
         return out;
       }
+      /* हल्की गर्माहट — नीचे की आवाज़ थोड़ी बढ़ाकर आवाज़ भरी-भरी (बच्चे जैसी पतली नहीं) */
+      function vWarm(x, sr, amt){
+        const a = Math.exp(-2 * Math.PI * 350 / sr);
+        const out = new Float32Array(x.length);
+        let lp = 0, pk = 0;
+        for (let i = 0; i < x.length; i++){
+          lp = (1 - a) * x[i] + a * lp;
+          const v = x[i] + amt * lp;
+          out[i] = v;
+          const av = Math.abs(v);
+          if (av > pk) pk = av;
+        }
+        if (pk > 0.98){ const k = 0.98 / pk; for (let i = 0; i < out.length; i++) out[i] *= k; }
+        return out;
+      }
       function vRobot(x, sr, depth){
         const d = depth == null ? 1 : Math.max(0, Math.min(1, depth));
         const out = new Float32Array(x.length);
@@ -3447,20 +3569,23 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         let a = Number(amount);
         if (!isFinite(a)) a = k.def != null ? k.def : 0;
         let semis = 0, robotDepth = 0, echoAmt = 0;
-        if (kind === 'deep') semis = -a;                 // कितनी गहरी (सेमीटोन)
-        else if (kind === 'female') semis = a;           // कितनी पतली (सेमीटोन)
-        else if (kind === 'child') semis = 10 - 0.5 * a; // उम्र (साल): 4 → 8, 8 → 6, 12 → 4
-        else if (kind === 'robot') robotDepth = a / 100;
+        if (kind === 'deep') semis = -4.5 * (a / 100);        // 0% सामान्य पुरुष → 100% गहरी पुरुष आवाज़
+        else if (kind === 'female') semis = 1.2 + (-4.5 - 1.2) * (a / 100);  // 0% महिला → 100% पुरुष से मिलती जुलती
+        else if (kind === 'child') semis = 6.5 + (-4.5 - 6.5) * (a / 100);   // 0% छोटा बच्चा → 100% पुरुष से मेल खाती
+        else if (kind === 'robot'){ robotDepth = 1; semis = -4.5 * (a / 100); }  // 0% रोबोट → 100% रोबोट + पुरुष जैसी
         else if (kind === 'echo') echoAmt = a / 100;
         const chans = [];
         let outLen = buf.length;
         for (let c = 0; c < nc; c++){
           const src = buf.getChannelData(c).slice();
-          let y;
-          if (semis) y = vPitch(src, semis);
-          else if (kind === 'robot') y = vRobot(src, sr, robotDepth);
-          else if (kind === 'echo') y = vEcho(src, sr, echoAmt);
-          else y = src;
+          let y = src;
+          if (semis) y = vPitch(y, semis);
+          if (kind === 'female'){
+            const warm = 0.35 * (1 - a / 100);          // महिला की तरफ़ ज़्यादा गर्माहट
+            if (warm > 0.01) y = vWarm(y, sr, warm);
+          }
+          if (kind === 'robot') y = vRobot(y, sr, robotDepth);
+          else if (kind === 'echo') y = vEcho(y, sr, echoAmt);
           chans.push(y);
           outLen = y.length;
         }
@@ -4404,7 +4529,23 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           localStorage.setItem('scriptLines', JSON.stringify(scriptLines));
           localStorage.setItem('scriptSpeed', String(scriptSpeed));
         } catch (e) {}
+        scriptHtml = [];                 // पुरानी शीट से बदली स्क्रिप्ट → रंग नए सिरे से
+        scriptColors = [];
+        try { localStorage.removeItem('scriptHtml'); localStorage.removeItem('scriptColors'); } catch (e) {}
         closeScriptSheet();
+        // प्रॉम्प्टर खुला हो तो नई स्क्रिप्ट तुरंत दिखाओ (गाना/रिकॉर्डिंग चलती रहे)
+        const pel = document.getElementById('prompter');
+        if (pel && pel.classList.contains('show')){
+          const list = document.getElementById('promptList');
+          if (list){ list.dataset.text = ''; list.scrollTop = 0; }
+          promptPos = 0;
+          if (scriptLines.length){
+            renderPrompter();
+            if (promptAuto) startPromptScroll();
+          } else {
+            stopPrompter();
+          }
+        }
         showToast(scriptLines.length ? scriptLines.length + ' लाइनें सेव हो गईं' : 'स्क्रिप्ट खाली है');
       }
       let promptAuto = true;
@@ -4517,6 +4658,292 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       }
       setInterval(updateRecBar, 250);
 
+
+      /* ===== 🧪 प्री-टेस्ट: अलग स्क्रीन — गाइड ट्रैक + समय + स्क्रिप्ट ===== */
+      let preTestOn = false, ptTimer = null, scriptColors = [], scriptHtml = [];
+      try {
+        const sc0 = JSON.parse(localStorage.getItem('scriptColors') || '[]');
+        if (Array.isArray(sc0)) scriptColors = sc0;
+      } catch (e) {}
+      try {
+        const sh0 = JSON.parse(localStorage.getItem('scriptHtml') || '[]');
+        if (Array.isArray(sh0)) scriptHtml = sh0;
+      } catch (e) {}
+      function preTestBtnLabel(){}
+      function ptDuration(){ return tracks.reduce((m, t) => Math.max(m, t.startTime + t.duration), 0); }
+      function ptCur(){
+        if (isPlaying) return Math.max(0, (audioCtx.currentTime - playbackStartTime) * playbackRate);
+        return pausedAt || 0;
+      }
+      function preTestToggle(){
+        if (document.body.classList.contains('mode-pretest')) closePreTestScreen();
+        else openPreTestScreen();
+      }
+      function openPreTestScreen(){
+        if (!tracks.length){ showToast('पहले ऑडियो जोड़ें'); return; }
+        preTestOn = true;
+        document.body.classList.add('mode-pretest');
+        const gn = document.getElementById('ptGuideName');
+        if (gn) gn.textContent = 'गाइड ट्रैक: ' + (tracks[0] ? tracks[0].name : '—');
+        ptRenderScript();
+        ptMarkBrush();
+        if (!isPlaying) playAll();
+        ptLoopStart();
+      }
+      function closePreTestScreen(){
+        document.body.classList.remove('mode-pretest');
+        preTestOn = false;
+        if (isPlaying) pauseAll();
+        ptLoopStop();
+      }
+      function ptLoopStart(){
+        ptLoopStop();
+        ptTimer = setInterval(ptSync, 200);
+        ptSync();
+      }
+      function ptLoopStop(){ if (ptTimer){ clearInterval(ptTimer); ptTimer = null; } }
+      function ptSync(){
+        const cur = ptCur(), tot = Math.max(0.1, ptDuration());
+        const a = document.getElementById('ptCur'), b = document.getElementById('ptTot');
+        if (a) a.textContent = formatTime(cur);
+        if (b) b.textContent = formatTime(tot);
+        const pb = document.getElementById('ptPlayBtn');
+        if (pb) pb.textContent = isPlaying ? '⏸' : '▶';
+        ptDrawWave();
+        const idx = scriptSpeed > 0 ? Math.floor(cur / scriptSpeed) : -1;
+        document.querySelectorAll('#ptScriptView .pt-line').forEach(el => {
+          el.classList.toggle('cur', +el.dataset.i === idx);
+        });
+      }
+      function ptDrawWave(){
+        const cv = document.getElementById('ptWave');
+        if (!cv) return;
+        const w = Math.max(40, Math.round(cv.clientWidth || 320));
+        const h = Math.max(20, Math.round(cv.clientHeight || 62));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (cv.width !== Math.round(w * dpr)) cv.width = Math.round(w * dpr);
+        if (cv.height !== Math.round(h * dpr)) cv.height = Math.round(h * dpr);
+        const c = cv.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, w, h);
+        const tr = tracks[0];
+        if (!tr) return;
+        const ch = tr.buffer.getChannelData(0);
+        const step = Math.max(1, Math.floor(ch.length / w));
+        c.fillStyle = 'rgba(255,159,28,0.85)';
+        for (let x = 0; x < w; x++){
+          let pk = 0;
+          const s0 = Math.floor(x * ch.length / w);
+          for (let i = 0; i < step; i += Math.max(1, Math.floor(step / 20))){
+            const v = Math.abs(ch[s0 + i] || 0);
+            if (v > pk) pk = v;
+          }
+          const amp = Math.min(1, pk) * (h / 2 - 1);
+          c.fillRect(x, h / 2 - amp, 1, Math.max(1, amp * 2));
+        }
+        const total = Math.max(0.1, ptDuration());
+        const px = Math.min(w - 1, Math.max(0, (ptCur() / total) * w));
+        c.fillStyle = '#ff3b30';
+        c.fillRect(px, 0, 2, h);
+      }
+      let ptCurLine = -1;
+      function ptEscHtml(t){
+        const d = document.createElement('div');
+        d.textContent = t || '';
+        return d.innerHTML;
+      }
+      function ptSaveQuiet(){
+        try {
+          localStorage.setItem('scriptLines', JSON.stringify(scriptLines));
+          localStorage.setItem('scriptColors', JSON.stringify(scriptColors));
+          localStorage.setItem('scriptHtml', JSON.stringify(scriptHtml));
+        } catch (e) {}
+      }
+      /* स्क्रीन पर जो लिखा/रंगा है उसे वापस scriptLines + scriptHtml में लो */
+      function ptCollectScript(){
+        const els = Array.from(document.querySelectorAll('#ptScriptView .pt-text'));
+        els.forEach((el, i) => {
+          scriptLines[i] = el.textContent.replace(/\n/g, ' ').trim();
+          scriptHtml[i] = el.innerHTML;
+        });
+        scriptHtml.length = scriptLines.length;
+        ptSaveQuiet();
+      }
+      function ptRenderScript(){
+        const box = document.getElementById('ptScriptView');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!scriptLines.length){ scriptLines = ['']; scriptHtml = ['']; }
+        while (scriptHtml.length < scriptLines.length) scriptHtml.push(ptEscHtml(scriptLines[scriptHtml.length] || ''));
+        scriptLines.forEach((line, i) => {
+          const d = document.createElement('div');
+          d.className = 'pt-line';
+          d.dataset.i = i;
+          const t = document.createElement('span');
+          t.className = 'pt-t';
+          t.textContent = formatTime(i * scriptSpeed);
+          const s = document.createElement('span');
+          s.className = 'pt-text';
+          s.contentEditable = 'true';
+          s.spellcheck = false;
+          s.innerHTML = scriptHtml[i] || ptEscHtml(line);
+          s.addEventListener('focus', () => { ptCurLine = i; });
+          s.addEventListener('input', () => { ptCollectScript(); });
+          s.addEventListener('click', (e) => {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount && !sel.isCollapsed) return;   // चयन है तो ब्रश बटन से लगेगा
+            ptColorWordAt(e);
+          });
+          s.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter'){
+              e.preventDefault();
+              ptSplitLine(i);
+            }
+          });
+          s.addEventListener('paste', (e) => {
+            const txt = (e.clipboardData || window.clipboardData).getData('text') || '';
+            if (/\r?\n/.test(txt)){
+              e.preventDefault();
+              ptInsertLines(i, txt);
+            }
+          });
+          d.appendChild(t); d.appendChild(s);
+          box.appendChild(d);
+        });
+      }
+      /* चुना हुआ टेक्स्ट याद रखो — फ़ोन पर रंग के बटन दबाते ही चयन हट जाता है */
+      let ptSavedRange = null;
+      document.addEventListener('selectionchange', () => {
+        try {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+          const r = sel.getRangeAt(0);
+          const n = r.commonAncestorContainer;
+          const el = (n && n.nodeType === 1) ? n : (n ? n.parentElement : null);
+          if (el && el.closest && el.closest('#ptScriptView .pt-text')) ptSavedRange = r.cloneRange();
+        } catch (e) {}
+      });
+      /* Enter दबाने पर पंक्ति दो हिस्सों में — नई पंक्ति नीचे */
+      function ptSplitLine(i){
+        const el = document.querySelector('#ptScriptView .pt-line[data-i="' + i + '"] .pt-text');
+        if (!el) return;
+        let cut = (el.textContent || '').length;
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount){
+          const range = sel.getRangeAt(0);
+          const pre = document.createRange();
+          pre.selectNodeContents(el);
+          pre.setEnd(range.startContainer, range.startOffset);
+          cut = pre.toString().length;
+        }
+        const text = el.textContent || '';
+        const left = text.slice(0, cut).trim();
+        const right = text.slice(cut).trim();
+        scriptLines.splice(i, 1, left);
+        scriptLines.splice(i + 1, 0, right);
+        scriptHtml.splice(i, 1, ptEscHtml(left));
+        scriptHtml.splice(i + 1, 0, ptEscHtml(right));
+        scriptColors.splice(i + 1, 0, '');
+        ptRenderScript();
+        ptSaveQuiet();
+        const next = document.querySelector('#ptScriptView .pt-line[data-i="' + (i + 1) + '"] .pt-text');
+        if (next){
+          next.focus();
+          const r2 = document.createRange();
+          r2.selectNodeContents(next); r2.collapse(true);
+          const s2 = window.getSelection();
+          s2.removeAllRanges(); s2.addRange(r2);
+        }
+      }
+      /* बहु-पंक्ति टेक्स्ट पेस्ट हो तो हर पंक्ति अलग */
+      function ptInsertLines(i, txt){
+        const el = document.querySelector('#ptScriptView .pt-line[data-i="' + i + '"] .pt-text');
+        const parts = txt.split(/\r?\n/).map(x => x.trim()).filter(x => x.length);
+        if (!parts.length) return;
+        if (el) el.textContent = parts[0];
+        scriptLines[i] = parts[0];
+        scriptHtml[i] = ptEscHtml(parts[0]);
+        for (let k = 1; k < parts.length; k++){
+          scriptLines.splice(i + k, 0, parts[k]);
+          scriptHtml.splice(i + k, 0, ptEscHtml(parts[k]));
+          scriptColors.splice(i + k, 0, '');
+        }
+        ptRenderScript();
+        ptSaveQuiet();
+      }
+      /* रंग = ब्रश: पहले रंग चुनो, फिर जिस शब्द पर टैप करो उसी पर लगेगा */
+      let ptBrush = '';
+      function ptMarkBrush(){
+        document.querySelectorAll('#preTestScreen .pt-col').forEach(b => {
+          b.classList.toggle('on', (b.getAttribute('data-c') || '') === ptBrush);
+        });
+      }
+      function ptPickColor(color){
+        ptBrush = color || '';
+        ptMarkBrush();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed){
+          ptApplyColorToSel(ptBrush);
+          return;
+        }
+        showToast(ptBrush ? 'रंग चुना — अब जिस शब्द पर चाहें, उस पर टैप करें' : 'सफ़ेद चुना — अब शब्द पर टैप करें');
+      }
+      function ptApplyColorToSel(color){
+        try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+        document.execCommand('foreColor', false, color || '#e8eaf0');
+        ptCollectScript();
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+        showToast(color ? 'रंग लग गया' : 'रंग हटा दिया');
+      }
+      /* स्क्रिप्ट में जिस शब्द पर टैप किया — उसी शब्द पर ब्रश का रंग */
+      function ptColorWordAt(e){
+        let range = null;
+        if (document.caretRangeFromPoint){
+          range = document.caretRangeFromPoint(e.clientX, e.clientY);
+        } else if (document.caretPositionFromPoint){
+          const p = document.caretPositionFromPoint(e.clientX, e.clientY);
+          if (p){ range = document.createRange(); range.setStart(p.offsetNode, p.offset); range.collapse(true); }
+        }
+        if (!range) return;
+        const node = range.startContainer;
+        if (!node || node.nodeType !== 3) return;
+        const text = node.textContent || '';
+        const isW = ch => /[\p{L}\p{N}\p{M}\u200c\u200d]/u.test(ch);   // मात्रा/हलंत भी शब्द का हिस्सा
+        let a = range.startOffset, b = range.startOffset;
+        while (a > 0 && isW(text[a - 1])) a--;
+        while (b < text.length && isW(text[b])) b++;
+        if (b <= a){
+          // खाली जगह पर टैप हुआ — पास का शब्द लो
+          if (b < text.length && isW(text[b])){
+            a = b;
+            while (b < text.length && isW(text[b])) b++;
+          } else if (a > 0 && isW(text[a - 1])){
+            b = a;
+            while (a > 0 && isW(text[a - 1])) a--;
+          } else return;
+        }
+        const r = document.createRange();
+        r.setStart(node, a); r.setEnd(node, b);
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(r);
+        ptApplyColorToSel(ptBrush);
+      }
+      function ptSeek(d){
+        if (!tracks.length) return;
+        skipTime(d);
+        ptSync();
+      }
+      function ptRestart(){
+        pausedAt = 0;
+        if (isPlaying){ stopActiveSources(); startSourcesFrom(0); }
+        updatePlayheadUI(0);
+        ptSync();
+      }
+      function ptPlayToggle(){
+        if (isPlaying) pauseAll(); else playAll();
+        ptSync();
+      }
       function startPrompter() {
         if (!scriptLines.length) return;
         promptAuto = true;
@@ -6155,6 +6582,31 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           openStudio: () => { $('#scr1').classList.remove('show'); $('#scr2').classList.add('show'); buildTabs(); buildPanel(); }
         };
         
+      })();
+
+      /* ===== ऐप के अंदर के ब्राउज़र (WebView) की पहचान ===== */
+      function isInAppBrowser(){
+        const ua = navigator.userAgent || '';
+        return /Android/i.test(ua) && (/; wv\)/i.test(ua) || /Version\/[\d.]+ .*Chrome\//i.test(ua));
+      }
+      function openInChrome(){
+        try {
+          const u = location.href;
+          if (!/^https?:/i.test(u)) return;
+          const scheme = u.slice(0, u.indexOf(':')).toLowerCase();
+          location.href = 'intent://' + u.replace(/^https?:\/\//i, '') +
+            '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+        } catch (e) {}
+      }
+      (function wvNotice(){
+        if (!isInAppBrowser()) return;
+        const el = document.getElementById('wvBanner');
+        if (!el) return;
+        el.classList.add('show');
+        if (/^https?:/i.test(location.href)){
+          const b = document.getElementById('wvChromeBtn');
+          if (b) b.classList.add('show');
+        }
       })();
       buildRuler(40);
       tryRestoreAutosave();
